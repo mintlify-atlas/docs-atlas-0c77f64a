@@ -1,0 +1,397 @@
+---
+title: Enriched Human Context
+description: How AccessibilityHub enhances accessibility issues with human-readable explanations, user impact, and remediation guidance
+---
+
+AccessibilityHub goes beyond raw tool output by enriching every accessibility issue with human-readable context, real-world impact, and actionable remediation guidance.
+
+## The Problem with Raw Tool Output
+
+Standard accessibility tools return technical findings like:
+
+```json
+{
+  "ruleId": "image-alt",
+  "impact": "serious",
+  "message": "Images must have alternate text",
+  "html": "<img src='logo.png'>"
+}
+```
+
+While accurate, this doesn't answer:
+- **Why** is this a problem?
+- **Who** is affected?
+- **How** does it impact real users?
+- **What** should I do to fix it?
+- **How long** will it take to fix?
+
+## Enriched Context Solution
+
+AccessibilityHub enhances each issue with comprehensive context:
+
+```json
+{
+  "ruleId": "image-alt",
+  "severity": "serious",
+  "wcag": {
+    "criterion": "1.1.1",
+    "level": "A",
+    "principle": "perceivable",
+    "title": "Non-text content"
+  },
+  "priority": "critical",
+  "remediationEffort": "low",
+  "affectedUsers": ["screen-reader", "low-vision"],
+  "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**\n\nAll non-text content must have a text alternative...\n\n**Real-world impact:** A user using JAWS screen reader will hear 'image' without description, losing context completely.",
+  "suggestedActions": [
+    "Add descriptive alt attribute to images",
+    "Use aria-label for decorative icons with function",
+    "Mark decorative images with alt='' (empty)"
+  ]
+}
+```
+
+## Enrichment Components
+
+### 1. WCAG Criterion Mapping
+
+Every issue is mapped to its corresponding WCAG success criterion:
+
+<CodeGroup>
+```json WCAG Mapping
+{
+  "wcag": {
+    "criterion": "1.4.3",
+    "level": "AA",
+    "principle": "perceivable",
+    "title": "Contrast (Minimum)"
+  }
+}
+```
+
+```json WCAG Resource
+{
+  "criterion": "1.4.3",
+  "level": "AA",
+  "principle": "perceivable",
+  "title": "Contraste mínimo",
+  "description": "El texto debe tener una relación de contraste de al menos 4.5:1 (3:1 para texto grande).",
+  "wcagUrl": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"
+}
+```
+</CodeGroup>
+
+This allows you to:
+- Understand which WCAG requirement is violated
+- Know the conformance level (A, AA, AAA)
+- Group issues by WCAG principle
+- Link to official WCAG documentation
+
+### 2. Affected Users
+
+Identifies which user groups are impacted:
+
+<Tabs>
+  <Tab title="screen-reader">
+    **Screen reader users** who rely on assistive technology to navigate and consume content.
+    
+    **Technologies:** JAWS, NVDA, VoiceOver, TalkBack
+    
+    **Common issues:**
+    - Missing alt text
+    - Missing form labels
+    - Invalid ARIA
+    - Poor heading structure
+  </Tab>
+  
+  <Tab title="keyboard-only">
+    **Keyboard-only users** who cannot use a mouse due to motor disabilities.
+    
+    **Navigation:** Tab, Shift+Tab, Enter, Space, Arrow keys
+    
+    **Common issues:**
+    - Missing focus indicators
+    - Keyboard traps
+    - Click-only interactions
+    - Illogical tab order
+  </Tab>
+  
+  <Tab title="low-vision">
+    **Low-vision users** who have reduced visual acuity and may use screen magnifiers.
+    
+    **Technologies:** ZoomText, Windows Magnifier, browser zoom
+    
+    **Common issues:**
+    - Low color contrast
+    - Small text that doesn't scale
+    - UI elements that disappear when zoomed
+    - Relying on color alone
+  </Tab>
+  
+  <Tab title="color-blind">
+    **Color-blind users** with various forms of color vision deficiency.
+    
+    **Types:** Deuteranopia (red-green), Protanopia (red-green), Tritanopia (blue-yellow)
+    
+    **Common issues:**
+    - Color as the only indicator
+    - Low contrast between certain colors
+    - Red/green status indicators
+    - Color-coded charts without labels
+  </Tab>
+  
+  <Tab title="cognitive">
+    **Users with cognitive disabilities** including learning disabilities, memory impairments, and attention deficits.
+    
+    **Needs:** Clear language, consistent navigation, predictable interactions
+    
+    **Common issues:**
+    - Complex language
+    - Unexpected context changes
+    - Inconsistent UI patterns
+    - Time limits without controls
+  </Tab>
+  
+  <Tab title="motor-impaired">
+    **Users with motor disabilities** who may have limited dexterity or mobility.
+    
+    **Technologies:** Switch controls, eye tracking, voice control, adaptive keyboards
+    
+    **Common issues:**
+    - Small click targets
+    - Drag-only interactions
+    - Time-sensitive controls
+    - Precise movement required
+  </Tab>
+</Tabs>
+
+### 3. Priority and Effort
+
+Each issue includes business-oriented prioritization:
+
+#### Priority Levels
+
+<AccordionGroup>
+  <Accordion title="Critical Priority" icon="circle-exclamation">
+    **Blocks users entirely** from completing essential tasks or accessing key content.
+    
+    **Examples:**
+    - Form inputs without labels (screen readers can't complete forms)
+    - Keyboard-only users trapped in modal
+    - Critical button not keyboard accessible
+    
+    **Action:** Fix immediately, block deployment if necessary
+  </Accordion>
+  
+  <Accordion title="High Priority" icon="triangle-exclamation">
+    **Significantly hinders** users, creating major barriers to access.
+    
+    **Examples:**
+    - Poor color contrast making text hard to read
+    - Missing heading hierarchy confusing navigation
+    - Link text unclear about destination
+    
+    **Action:** Fix in current sprint
+  </Accordion>
+  
+  <Accordion title="Medium Priority" icon="circle-info">
+    **Some difficulty** for users, but workarounds exist.
+    
+    **Examples:**
+    - Missing skip navigation link
+    - Redundant link text
+    - Non-critical content without landmarks
+    
+    **Action:** Plan for next sprint
+  </Accordion>
+  
+  <Accordion title="Low Priority" icon="circle">
+    **Minor annoyance** that doesn't prevent access.
+    
+    **Examples:**
+    - Decorative image missing empty alt
+    - Page title could be more descriptive
+    - Minor contrast issue on non-essential content
+    
+    **Action:** Add to backlog, fix during refactoring
+  </Accordion>
+</AccordionGroup>
+
+#### Remediation Effort
+
+| Effort | Time Estimate | Examples |
+|--------|---------------|----------|
+| **Low** | < 30 minutes per issue | Add alt text, adjust colors, add labels |
+| **Medium** | 1-4 hours per issue | Refactor component for keyboard access, restructure headings |
+| **High** | Days or sprints | Rebuild custom components, redesign interaction patterns |
+
+#### Prioritization Matrix
+
+<Info>
+  **Quick wins:** Critical/High priority + Low effort = Fix today
+  
+  **Strategic fixes:** Critical/High priority + Medium/High effort = Plan for sprint
+  
+  **Backlog:** Medium/Low priority + High effort = Evaluate vs impact
+</Info>
+
+### 4. Human Context Explanation
+
+The `humanContext` field provides a narrative explanation:
+
+**Structure:**
+1. **WCAG criterion name and level**
+2. **Plain-language explanation** of the requirement
+3. **Real-world example** showing user impact
+4. **Why it matters** for accessibility
+
+**Example:**
+
+```markdown
+**Non-text content (WCAG 1.1.1 - Level A)**
+
+All non-text content that is presented to the user must have a text alternative 
+that serves the equivalent purpose. This includes images, icons, charts, and 
+other visual elements.
+
+**Real-world impact:** A user using JAWS screen reader navigating a product page 
+will hear "image" for the product photo without alt text, having no idea what 
+the product looks like or what's being shown. This could prevent them from making 
+an informed purchase decision.
+
+**Affected users:** Screen reader users, users with images disabled, search engines
+```
+
+### 5. Suggested Actions
+
+Concrete, actionable steps to fix the issue:
+
+```json
+{
+  "suggestedActions": [
+    "Add descriptive alt attribute to images: <img alt='Product name - front view'>",
+    "Use aria-label for icon buttons: <button aria-label='Close dialog'>",
+    "Mark decorative images with empty alt: <img alt='' role='presentation'>",
+    "Provide text alternatives in context if image is complex"
+  ]
+}
+```
+
+<Tip>
+  Suggested actions include **code examples** and **multiple approaches** when applicable.
+</Tip>
+
+## How It Works
+
+The enrichment process:
+
+<Steps>
+  <Step title="Tool Analysis">
+    axe-core, Pa11y, or Lighthouse analyzes the page and returns raw issues
+  </Step>
+  
+  <Step title="WCAG Mapping">
+    Each issue's ruleId is mapped to its WCAG criterion using internal data:
+    
+    ```typescript
+    // src/shared/data/wcag-criteria.json
+    {
+      "1.1.1": {
+        "criterion": "1.1.1",
+        "level": "A",
+        "title": "Non-text content",
+        "userImpact": { ... },
+        "remediation": { ... }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Context Enrichment">
+    The normalizer adds human context fields:
+    - `humanContext`: WCAG explanation + real-world example
+    - `affectedUsers`: User groups impacted
+    - `priority`: Business priority level
+    - `remediationEffort`: Time estimate
+    - `suggestedActions`: Fix steps
+  </Step>
+  
+  <Step title="Unified Output">
+    Returns enriched issues with all context fields populated
+  </Step>
+</Steps>
+
+## Using Enriched Context
+
+### For Developers
+
+Quickly understand and fix issues:
+
+```
+Prompt: Show me all critical issues with low remediation effort
+
+Result:
+1. Missing form labels (WCAG 1.3.1)
+   - Priority: Critical
+   - Effort: Low (15 min)
+   - Fix: Add <label for="email">Email</label>
+   
+2. Image without alt text (WCAG 1.1.1)
+   - Priority: Critical  
+   - Effort: Low (10 min)
+   - Fix: Add alt="Company logo" to <img>
+```
+
+### For Product Managers
+
+Prioritize accessibility work:
+
+```
+Prompt: Group issues by priority and give me effort estimates
+
+Result:
+**Critical (2 issues, ~30 min total)**
+- Form labels: 15 min
+- Alt text: 10 min
+
+**High (5 issues, ~4 hours total)**
+- Color contrast: 2 hours
+- Heading structure: 2 hours
+```
+
+### For Accessibility Specialists
+
+Validate compliance and educate team:
+
+```
+Prompt: Explain the WCAG 2.4.4 issue found on the site
+
+Result:
+**Link Purpose (WCAG 2.4.4 - Level A)**
+
+The purpose of each link must be determined from the link text alone, 
+or from the link text together with its programmatically determined context.
+
+You have 8 links that say "Read more" without indicating what will be read. 
+Screen reader users navigating by links hear "Read more" repeatedly without 
+context about the destination.
+
+**Fix:** Use descriptive link text like "Read more about Product Features"
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Accessibility Testing" icon="vial" href="/concepts/accessibility-testing">
+    Learn about the testing tools used
+  </Card>
+  <Card title="Interpreting Results" icon="chart-line" href="/guides/interpreting-results">
+    How to prioritize enriched findings
+  </Card>
+  <Card title="WCAG Criteria Resource" icon="book" href="/resources/wcag-criteria">
+    Browse all WCAG criteria data
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Common workflows using enriched context
+  </Card>
+</CardGroup>

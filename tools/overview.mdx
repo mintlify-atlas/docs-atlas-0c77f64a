@@ -1,0 +1,200 @@
+---
+title: Tools Overview
+description: Five specialized accessibility analysis tools for comprehensive WCAG compliance testing
+---
+
+AccessibilityHub provides five analysis tools, each designed for specific accessibility testing needs. Use them individually for focused analysis or combine them for complete coverage.
+
+## Available Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass" href="/tools/analyze-with-axe">
+    Comprehensive WCAG testing using axe-core with detailed violation reports
+  </Card>
+  <Card title="analyze-with-pa11y" icon="check-circle" href="/tools/analyze-with-pa11y">
+    Standards-based validation using Pa11y and HTML CodeSniffer
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+    Google Lighthouse accessibility scoring (0-100) and deployment gates
+  </Card>
+  <Card title="analyze-contrast" icon="palette" href="/tools/analyze-contrast">
+    Dedicated color contrast analysis with WCAG 2.1 and APCA support
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Combined analysis with multiple engines for maximum coverage
+  </Card>
+</CardGroup>
+
+## Choosing the Right Tool
+
+### analyze-with-axe
+
+**Best for:** Comprehensive WCAG 2.0/2.1 compliance checking
+
+<Check>Low false positive rate</Check>
+<Check>Detailed fix suggestions with human context</Check>
+<Check>ARIA and semantic HTML analysis</Check>
+<Check>Industry-standard tool by Deque</Check>
+
+**Use when you need:**
+- Complete WCAG compliance reports
+- Actionable remediation guidance
+- Reliable results for production audits
+
+---
+
+### analyze-with-pa11y
+
+**Best for:** WCAG 2.1 AA/AAA and Section 508 validation
+
+<Check>Multiple accessibility standards</Check>
+<Check>HTML CodeSniffer-based analysis</Check>
+<Check>Catches issues axe-core might miss</Check>
+<Check>Flexible standard selection</Check>
+
+**Use when you need:**
+- Section 508 compliance (government sites)
+- WCAG 2.1 AAA level validation
+- Alternative perspective from HTML CodeSniffer
+
+---
+
+### analyze-with-lighthouse
+
+**Best for:** Accessibility score tracking and deployment gates
+
+<Check>Quantitative score (0-100)</Check>
+<Check>Lighthouse-specific audits</Check>
+<Check>Score-based deployment gates</Check>
+<Check>Progress tracking over time</Check>
+
+**Use when you need:**
+- A single accessibility score
+- Minimum score thresholds for CI/CD
+- Lighthouse-specific checks (font-size, tap-targets, meta-viewport)
+- Tracking improvements over time
+
+<Warning>Lighthouse requires a live URL — raw HTML analysis is not supported.</Warning>
+
+---
+
+### analyze-contrast
+
+**Best for:** Specific color contrast analysis
+
+<Check>WCAG 2.1 contrast ratios</Check>
+<Check>APCA (WCAG 3.0 draft) algorithm</Check>
+<Check>Text size and weight awareness</Check>
+<Check>Suggested color fixes with CSS</Check>
+
+**Use when you need:**
+- Detailed contrast analysis
+- Comparison between WCAG 2.1 and APCA
+- Specific color fix recommendations
+- Visual accessibility validation
+
+---
+
+### analyze-mixed
+
+**Best for:** Complete accessibility overview with cross-validation
+
+<Check>Runs multiple tools in parallel</Check>
+<Check>Intelligent deduplication</Check>
+<Check>Maximum issue coverage</Check>
+<Check>Tool comparison insights</Check>
+
+**Use when you need:**
+- Comprehensive analysis with all tools
+- Cross-validation between engines
+- Maximum confidence in results
+- To catch issues only one tool detects
+
+## Common Parameters
+
+All tools share these common parameters:
+
+<ParamField path="url" type="string" required>
+  URL of the page to analyze
+</ParamField>
+
+<ParamField path="html" type="string">
+  Raw HTML content to analyze (alternative to URL)
+  
+  <Note>Not supported by `analyze-with-lighthouse` — Lighthouse requires a live URL.</Note>
+</ParamField>
+
+<ParamField path="options.browser.waitForSelector" type="string">
+  CSS selector to wait for before analysis (useful for SPAs)
+</ParamField>
+
+<ParamField path="options.browser.waitForTimeout" type="number">
+  Milliseconds to wait before analysis (max 60,000ms)
+</ParamField>
+
+<ParamField path="options.browser.viewport" type="object">
+  Viewport dimensions
+  
+  <Expandable title="properties">
+    <ParamField path="width" type="number" default="1280">
+      Viewport width in pixels
+    </ParamField>
+    <ParamField path="height" type="number" default="720">
+      Viewport height in pixels
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Tool Comparison
+
+| Feature | axe-core | Pa11y | Lighthouse | Contrast | Mixed |
+|---------|----------|-------|------------|----------|-------|
+| **HTML input** | ✓ | ✓ | ✗ | ✓ | ✓ |
+| **Accessibility score** | ✗ | ✗ | ✓ | ✗ | ✗ |
+| **WCAG standards** | 2.0/2.1 | 2.0/2.1 | 2.1 | 2.1/3.0 | 2.0/2.1 |
+| **Section 508** | ✗ | ✓ | ✗ | ✗ | ✓ |
+| **False positives** | Few | Moderate | Few | None | Few |
+| **Avg duration** | ~2-3s | ~2s | ~8s | ~1s | ~3s |
+| **Color contrast** | Basic | Basic | Basic | Advanced | Basic |
+| **Suggested fixes** | ✓ | ✗ | ✓ | ✓ | ✓ |
+
+## Getting Started
+
+<Steps>
+  <Step title="Choose your tool">
+    Select the tool that best matches your testing needs from the comparison above.
+  </Step>
+  
+  <Step title="Run analysis">
+    Use natural language prompts or structured JSON input to run your analysis.
+    
+    ```
+    Analyze https://example.com with axe-core
+    ```
+  </Step>
+  
+  <Step title="Review results">
+    Get detailed issues with WCAG criteria, severity levels, and remediation guidance.
+  </Step>
+  
+  <Step title="Fix and re-test">
+    Apply suggested fixes and re-run the analysis to verify improvements.
+  </Step>
+</Steps>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="arrow-right" href="/tools/analyze-with-axe">
+    Start with axe-core for comprehensive WCAG testing
+  </Card>
+  <Card title="analyze-mixed" icon="arrow-right" href="/tools/analyze-mixed">
+    Run all tools together for maximum coverage
+  </Card>
+  <Card title="Prompts" icon="terminal" href="/prompts/overview">
+    Explore pre-built prompts for common workflows
+  </Card>
+  <Card title="Resources" icon="book" href="/resources/overview">
+    Access WCAG criteria and audit catalogs
+  </Card>
+</CardGroup>

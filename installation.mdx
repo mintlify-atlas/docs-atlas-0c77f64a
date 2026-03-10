@@ -1,0 +1,496 @@
+---
+title: Installation
+description: Complete installation and configuration guide for all package managers and MCP clients
+---
+
+This guide covers the complete installation process and configuration for different MCP clients and package managers.
+
+## Prerequisites
+
+Before installing AccessibilityHub, ensure you have:
+
+<CardGroup cols={2}>
+  <Card title="Node.js ≥ 20" icon="node-js">
+    Check your version:
+    ```bash
+    node --version
+    ```
+    Download from [nodejs.org](https://nodejs.org)
+  </Card>
+  <Card title="Chrome/Chromium" icon="chrome">
+    Automatically downloaded by Puppeteer on first run.
+    
+    No manual installation needed.
+  </Card>
+</CardGroup>
+
+## Package Installation
+
+Choose your preferred installation method:
+
+<Tabs>
+  <Tab title="npx (Recommended)">
+    Run AccessibilityHub without installing:
+
+    ```bash
+    npx -y accessibility-hub
+    ```
+
+    <Tip>
+      This is the **recommended approach** for MCP client configurations. It ensures you always use the latest version and requires no global installation.
+    </Tip>
+
+    The `-y` flag automatically accepts the prompt to download and run the package.
+  </Tab>
+
+  <Tab title="npm">
+    Install globally with npm:
+
+    ```bash
+    npm install -g accessibility-hub
+    ```
+
+    Verify installation:
+
+    ```bash
+    accessibility-hub --version
+    ```
+
+    <Note>
+      On macOS/Linux, you may need `sudo` for global installs, or configure npm to use a user-writable directory.
+    </Note>
+  </Tab>
+
+  <Tab title="pnpm">
+    Install globally with pnpm:
+
+    ```bash
+    pnpm add -g accessibility-hub
+    ```
+
+    Verify installation:
+
+    ```bash
+    accessibility-hub --version
+    ```
+  </Tab>
+
+  <Tab title="Local Development">
+    For contributing or testing local changes:
+
+    ```bash
+    git clone https://github.com/drzkn/A-I-ccesibility.git
+    cd A-I-ccesibility
+    pnpm install
+    pnpm build
+    ```
+
+    See [Contributing Guide](/contributing/overview) for details.
+  </Tab>
+</Tabs>
+
+## MCP Client Configuration
+
+Configure your preferred MCP client to use AccessibilityHub. All configurations use `npx` to ensure you always have the latest version.
+
+### Claude Desktop
+
+Add AccessibilityHub to your Claude Desktop configuration file:
+
+<Steps>
+  <Step title="Locate configuration file">
+    Find your configuration file based on your platform:
+
+    | Platform | Configuration Path |
+    |----------|-------------------|
+    | **macOS** | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+    | **Windows** | `%APPDATA%\Claude\claude_desktop_config.json` |
+    | **Linux** | `~/.config/Claude/claude_desktop_config.json` |
+  </Step>
+
+  <Step title="Edit configuration">
+    Add the following to your config file:
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+
+    If you already have other MCP servers, add `accessibility-hub` to the existing `mcpServers` object.
+  </Step>
+
+  <Step title="Restart Claude Desktop">
+    Completely quit and restart Claude Desktop for changes to take effect.
+  </Step>
+</Steps>
+
+#### Optional: Environment Variables
+
+Configure logging level:
+
+```json
+{
+  "mcpServers": {
+    "accessibility-hub": {
+      "command": "npx",
+      "args": ["-y", "accessibility-hub"],
+      "env": {
+        "LOG_LEVEL": "debug"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+
+<Tabs>
+  <Tab title="One-Click Install">
+    Click the button below to automatically install:
+
+    <a href="https://cursor.com/en/install-mcp?name=accessibility-hub&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFjY2Vzc2liaWxpdHktaHViIl19">
+      <img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="32" />
+    </a>
+
+    After clicking, restart Cursor.
+  </Tab>
+
+  <Tab title="Manual Install">
+    Add to `.cursor/mcp.json` in your project or global config:
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+
+    **Project-level config:** `.cursor/mcp.json` in your project root
+    
+    **Global config:** Location varies by platform (check Cursor settings)
+
+    Restart Cursor after editing.
+  </Tab>
+</Tabs>
+
+### Windsurf
+
+<Steps>
+  <Step title="Locate config file">
+    Windsurf uses: `~/.codeium/windsurf/mcp_config.json`
+  </Step>
+
+  <Step title="Add configuration">
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Restart Windsurf">
+    Completely restart Windsurf for changes to take effect.
+  </Step>
+</Steps>
+
+### Claude Code (CLI)
+
+Add the server using the Claude CLI:
+
+```bash
+claude mcp add accessibility-hub -- npx -y accessibility-hub
+```
+
+Verify it was added:
+
+```bash
+claude mcp list
+```
+
+You should see `accessibility-hub` in the list of servers.
+
+### Local Development Configuration
+
+For testing local changes or contributing to AccessibilityHub:
+
+<Steps>
+  <Step title="Clone and build">
+    ```bash
+    git clone https://github.com/drzkn/A-I-ccesibility.git
+    cd A-I-ccesibility
+    pnpm install
+    pnpm build
+    ```
+  </Step>
+
+  <Step title="Point to local build">
+    Update your MCP client config to use the local build:
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "node",
+          "args": ["/absolute/path/to/A-I-ccesibility/dist/server.js"]
+        }
+      }
+    }
+    ```
+
+    Replace `/absolute/path/to/A-I-ccesibility` with your actual path.
+  </Step>
+
+  <Step title="Restart client">
+    Restart your MCP client to load the local build.
+  </Step>
+</Steps>
+
+<Warning>
+  Remember to run `pnpm build` after making changes to the source code.
+</Warning>
+
+## Environment Variables
+
+Configure server behavior with environment variables:
+
+| Variable | Description | Default | Options |
+|----------|-------------|---------|----------|
+| `LOG_LEVEL` | Logging verbosity | `info` | `debug`, `info`, `warn`, `error` |
+
+### Example with Debug Logging
+
+```json
+{
+  "mcpServers": {
+    "accessibility-hub": {
+      "command": "npx",
+      "args": ["-y", "accessibility-hub"],
+      "env": {
+        "LOG_LEVEL": "debug"
+      }
+    }
+  }
+}
+```
+
+## Verify Installation
+
+After configuring your MCP client:
+
+<Steps>
+  <Step title="Restart your MCP client">
+    **Completely quit and restart** your MCP client (Claude Desktop, Cursor, Windsurf, etc.). A simple reload is not sufficient.
+  </Step>
+
+  <Step title="Check available tools">
+    Ask the AI assistant:
+    
+    ```
+    What accessibility tools are available?
+    ```
+
+    You should see:
+    - `analyze-with-axe`
+    - `analyze-with-pa11y`
+    - `analyze-with-lighthouse`
+    - `analyze-contrast`
+    - `analyze-mixed`
+  </Step>
+
+  <Step title="Test with a simple analysis">
+    ```
+    Analyze the accessibility of https://example.com
+    ```
+
+    The assistant should use one or more tools to analyze the page and return results.
+  </Step>
+</Steps>
+
+<Info>
+  On first run, Puppeteer will automatically download Chrome/Chromium. This may take a few minutes and requires an internet connection.
+</Info>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Server not starting">
+    **Check Node.js version:**
+    ```bash
+    node --version
+    ```
+    Must be ≥ 20.0.0
+
+    **Verify npx can find the package:**
+    ```bash
+    npx -y accessibility-hub --version
+    ```
+
+    **Check JSON syntax:**
+    Use a JSON validator to verify your config file has valid syntax.
+
+    **Review client logs:**
+    - Claude Desktop: Check `~/Library/Logs/Claude/` (macOS) or equivalent
+    - Cursor: Check the output panel
+    - CLI: Errors are shown directly
+  </Accordion>
+
+  <Accordion title="Chrome/Puppeteer issues">
+    **First run download:**
+    Puppeteer automatically downloads Chrome on first run. This may take 2-5 minutes.
+
+    **Linux dependencies:**
+    On Linux servers, install required libraries:
+    ```bash
+    apt-get install libnss3 libatk1.0-0 libatk-bridge2.0-0 \
+      libcups2 libxcomposite1 libxrandr2 libgbm1 \
+      libasound2 libpangocairo-1.0-0 libxss1
+    ```
+
+    **Behind a proxy:**
+    If behind a proxy, set environment variable and install Chrome manually:
+    ```bash
+    export PUPPETEER_SKIP_DOWNLOAD=true
+    ```
+
+    **Headless mode issues:**
+    Chrome runs in headless mode by default. If you encounter issues, check that your system supports headless Chrome.
+  </Accordion>
+
+  <Accordion title="Permission errors">
+    **Global npm install on macOS/Linux:**
+    ```bash
+    sudo npm install -g accessibility-hub
+    ```
+
+    **Alternative - configure npm for user directory:**
+    ```bash
+    npm config set prefix ~/.npm-global
+    echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.bashrc
+    source ~/.bashrc
+    npm install -g accessibility-hub
+    ```
+
+    **Use npx instead:**
+    The npx approach requires no global installation and avoids permission issues entirely.
+  </Accordion>
+
+  <Accordion title="Tools not appearing in client">
+    **Restart completely:**
+    Make sure you **completely quit and restart** your MCP client, not just reload.
+
+    **Check server status:**
+    Look for AccessibilityHub in your client's MCP servers list.
+
+    **Try explicit tool call:**
+    Ask: "Use the analyze-with-axe tool to analyze https://example.com"
+
+    **Check connection logs:**
+    Look for connection errors in your client's logs or output panel.
+  </Accordion>
+
+  <Accordion title="Version conflicts">
+    **Using npx:**
+    npx always fetches the latest version. No action needed.
+
+    **Global install:**
+    Update to the latest version:
+    ```bash
+    npm update -g accessibility-hub
+    # or
+    pnpm update -g accessibility-hub
+    ```
+
+    **Check current version:**
+    ```bash
+    accessibility-hub --version
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Platform-Specific Notes
+
+<Tabs>
+  <Tab title="macOS">
+    **No special requirements** - works out of the box after Node.js installation.
+
+    **Global npm installs** may require `sudo` or npm configuration for user directory.
+
+    **Recommended:** Use npx to avoid permission issues.
+  </Tab>
+
+  <Tab title="Windows">
+    **Use Command Prompt or PowerShell** for npm commands.
+
+    **Path issues:** Ensure npm global bin directory is in PATH:
+    ```powershell
+    npm config get prefix
+    ```
+    Add `<prefix>` to your PATH environment variable.
+
+    **Alternative:** Use npx which requires no PATH configuration.
+  </Tab>
+
+  <Tab title="Linux">
+    **Install Chrome dependencies** (required for Puppeteer):
+    ```bash
+    # Debian/Ubuntu
+    sudo apt-get update
+    sudo apt-get install -y libnss3 libatk1.0-0 \
+      libatk-bridge2.0-0 libcups2 libxcomposite1 \
+      libxrandr2 libgbm1 libasound2 libpangocairo-1.0-0 libxss1
+
+    # RHEL/CentOS/Fedora
+    sudo yum install -y nss atk at-spi2-atk cups-libs \
+      libXcomposite libXrandr libgbm alsa-lib pango libXScrnSaver
+    ```
+
+    **Headless servers:** Chrome requires a display. Use Xvfb if needed:
+    ```bash
+    sudo apt-get install xvfb
+    xvfb-run npx -y accessibility-hub
+    ```
+  </Tab>
+
+  <Tab title="WSL (Windows Subsystem for Linux)">
+    Follow Linux instructions for Chrome dependencies.
+
+    **Display issues:** You may need to configure X11 forwarding or use Xvfb:
+    ```bash
+    sudo apt-get install xvfb
+    ```
+
+    **Performance:** Native Windows installation typically performs better than WSL.
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get started with your first analysis
+  </Card>
+  <Card title="MCP Client Setup" icon="gear" href="/guides/mcp-client-setup">
+    Detailed setup for each MCP client
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Recommended workflows for common tasks
+  </Card>
+  <Card title="Troubleshooting" icon="screwdriver-wrench" href="/guides/interpreting-results">
+    Understanding and acting on results
+  </Card>
+</CardGroup>

@@ -1,0 +1,145 @@
+---
+title: Prompts Overview
+description: User-controlled templates for accessibility workflows
+---
+
+MCP Prompts are **user-controlled templates** that generate structured messages for accessibility workflows. Unlike tools (which the LLM executes automatically), prompts are invoked directly by users and provide guided analysis with detailed output formats.
+
+## What Are Prompts?
+
+Prompts are pre-configured workflows that:
+
+- Combine multiple tools in specific sequences
+- Provide structured, comprehensive reports
+- Include expert guidance and remediation plans
+- Generate actionable checklists and code examples
+- Are designed for common accessibility scenarios
+
+## Available Prompts
+
+| Prompt | Description | Best For |
+|--------|-------------|----------|
+| [full-accessibility-audit](/prompts/full-accessibility-audit) | Comprehensive audit using axe-core, Pa11y, and Lighthouse | Major releases, compliance reviews |
+| [quick-accessibility-check](/prompts/quick-accessibility-check) | Fast check with critical issues summary | Development, CI/CD pipelines |
+| [lighthouse-audit](/prompts/lighthouse-audit) | Lighthouse score-focused accessibility audit | Score tracking, Lighthouse insights |
+| [pre-deploy-check](/prompts/pre-deploy-check) | Verify compliance with score threshold before deployment | Deployment gates, release checklists |
+| [quick-wins-report](/prompts/quick-wins-report) | High-impact, low-effort fixes from all three tools | Sprint planning, quick improvements |
+| [lighthouse-score-improvement](/prompts/lighthouse-score-improvement) | Phased plan to reach a target accessibility score | Score improvement, sprint planning |
+| [contrast-check](/prompts/contrast-check) | Color contrast analysis with fix suggestions | Design reviews, APCA evaluation |
+| [explain-wcag-criterion](/prompts/explain-wcag-criterion) | Deep dive into any WCAG criterion | Learning, team training |
+
+## How to Use Prompts
+
+### In Claude Desktop
+
+1. Click the **prompts icon** (📝) in the input area
+2. Select the desired prompt from the list
+3. Fill in the required arguments (URL, etc.)
+4. Submit to start the analysis
+
+### In Cursor
+
+1. Use the **slash command** format: `/full-accessibility-audit`
+2. Or access via the MCP prompts panel
+3. Provide the required arguments when prompted
+
+### Example Usage
+
+```plaintext
+Use the full-accessibility-audit prompt with:
+- url: https://my-site.com
+- wcagLevel: AA
+```
+
+## Prompts vs Tools
+
+| Scenario | Use Prompt | Use Tool Directly |
+|----------|------------|-------------------|
+| Comprehensive audit with structured report | ✅ `full-accessibility-audit` | |
+| Deployment gate with GO/NO-GO decision | ✅ `pre-deploy-check` | |
+| Quick check during development | ✅ `quick-accessibility-check` | |
+| Focused contrast analysis with fixes | ✅ `contrast-check` | |
+| Score-focused Lighthouse audit | ✅ `lighthouse-audit` | |
+| Improve score toward a target | ✅ `lighthouse-score-improvement` | |
+| Learning about WCAG criteria | ✅ `explain-wcag-criterion` | |
+| Custom analysis with specific options | | ✅ Use tools directly |
+| Automated scripts or CI/CD | | ✅ Use tools directly |
+| Comparing tool outputs | | ✅ `analyze-mixed` |
+
+### Key Differences
+
+**Prompts:**
+- Pre-configured workflows with guided output
+- Ideal for common tasks
+- User-controlled templates
+- Provide structured reports and remediation plans
+
+**Tools:**
+- Direct access to analysis engines
+- Full parameter control
+- Best for automation and custom workflows
+- Raw data output
+
+## Workflow Categories
+
+### Audit Prompts
+
+Comprehensive analysis workflows for evaluating accessibility:
+
+- **[full-accessibility-audit](/prompts/full-accessibility-audit)** - Complete audit with all three tools
+- **[quick-accessibility-check](/prompts/quick-accessibility-check)** - Fast sanity check
+- **[lighthouse-audit](/prompts/lighthouse-audit)** - Score-focused analysis
+- **[pre-deploy-check](/prompts/pre-deploy-check)** - Deployment verification
+
+### Workflow Prompts
+
+Action-oriented workflows for specific tasks:
+
+- **[quick-wins-report](/prompts/quick-wins-report)** - Low-hanging fruit identification
+- **[lighthouse-score-improvement](/prompts/lighthouse-score-improvement)** - Phased improvement planning
+- **[contrast-check](/prompts/contrast-check)** - Color accessibility analysis
+
+### Educational Prompts
+
+Learning and documentation workflows:
+
+- **[explain-wcag-criterion](/prompts/explain-wcag-criterion)** - WCAG criterion deep dives
+
+## When to Use Each Prompt
+
+<CardGroup cols={2}>
+  <Card title="During Development" icon="code">
+    Use **quick-accessibility-check** for rapid feedback during coding
+  </Card>
+  
+  <Card title="Before Release" icon="rocket">
+    Use **full-accessibility-audit** for comprehensive pre-release review
+  </Card>
+  
+  <Card title="Sprint Planning" icon="list-check">
+    Use **quick-wins-report** to identify easy improvements
+  </Card>
+  
+  <Card title="Score Tracking" icon="chart-line">
+    Use **lighthouse-audit** to monitor accessibility metrics
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Note>
+  **Start with Quick Checks**: Use `quick-accessibility-check` during development, then run `full-accessibility-audit` before major releases.
+</Note>
+
+<Tip>
+  **Track Your Score**: Use `lighthouse-audit` regularly to monitor trends, and `lighthouse-score-improvement` when you need to reach a specific target.
+</Tip>
+
+<Warning>
+  **Manual Review Required**: Prompts identify automated issues, but manual testing is essential for complete accessibility compliance.
+</Warning>
+
+## Related Resources
+
+- [Tools Reference](/tools/overview) - Direct tool access with full parameters
+- [Resources](/resources/overview) - WCAG criteria and reference data

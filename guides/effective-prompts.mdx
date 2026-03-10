@@ -1,0 +1,551 @@
+---
+title: Effective Prompts
+description: Tips and examples for writing effective accessibility analysis prompts
+---
+
+Writing clear, specific prompts helps you get better accessibility analysis results. This guide shows you how to craft prompts that return actionable insights.
+
+## Good Prompts
+
+### Specific with Context
+
+<CodeGroup>
+```text Good Example
+Analyze the checkout page at https://store.com/checkout 
+and prioritize issues affecting screen reader users
+```
+
+```text Why it works
+✅ Provides specific URL
+✅ Focuses on a particular page type
+✅ Identifies a priority user group
+✅ Sets clear expectations
+```
+</CodeGroup>
+
+**Result:** You'll get issues filtered and prioritized for screen reader users, making it easier to focus on the most critical improvements for that audience.
+
+---
+
+### With Clear Constraints
+
+<CodeGroup>
+```text Good Example
+Give me only critical issues (severity: critical) from https://example.com
+that have low remediation effort (remediationEffort: low)
+```
+
+```text Why it works
+✅ Uses specific filter criteria
+✅ Maps to tool output fields
+✅ Focuses on actionable quick wins
+✅ Clear prioritization
+```
+</CodeGroup>
+
+**Result:** A short list of high-impact issues that can be fixed quickly, perfect for sprint planning.
+
+---
+
+### Request Interpretation
+
+<CodeGroup>
+```text Good Example
+Analyze https://form.com and explain which are the 3 most
+urgent problems to solve and why
+```
+
+```text Why it works
+✅ Asks for analysis AND prioritization
+✅ Requests reasoning
+✅ Limited scope (top 3)
+✅ Decision-oriented
+```
+</CodeGroup>
+
+**Result:** Curated analysis with business context, helping you make informed decisions about what to fix first.
+
+---
+
+### With Business Objectives
+
+<CodeGroup>
+```text Good Example
+We're launching the site in 2 days. Analyze https://pre-prod.com 
+and tell me which issues I MUST fix before launch
+```
+
+```text Why it works
+✅ Provides context (deadline)
+✅ Clear urgency
+✅ Helps prioritize the response
+✅ Business-focused
+```
+</CodeGroup>
+
+**Result:** A GO/NO-GO decision with critical blockers clearly identified.
+
+---
+
+### Section-Specific Analysis
+
+<CodeGroup>
+```text Good Example
+Check only the header contrast of my page at https://example.com
+```
+
+```text Why it works
+✅ Narrows scope to specific component
+✅ Faster analysis
+✅ More actionable results
+✅ Good for iterative fixes
+```
+</CodeGroup>
+
+**Result:** Focused analysis on one component, making results easier to act on and verify.
+
+---
+
+### Educational Focus
+
+<CodeGroup>
+```text Good Example
+Analyze https://demo.com and explain in detail 
+the WCAG 1.1.1 issue (Non-text content):
+- Which users it affects
+- Real example of how it impacts them
+- How to fix it step by step
+```
+
+```text Why it works
+✅ Combines analysis with learning
+✅ Structured output request
+✅ Focuses on understanding
+✅ Step-by-step guidance
+```
+</CodeGroup>
+
+**Result:** Educational explanation with context, perfect for team training or understanding complex issues.
+
+---
+
+## Prompts That Can Be Improved
+
+### Too Vague
+
+<Tabs>
+  <Tab title="❌ Bad">
+    ```text
+    Is my site accessible?
+    ```
+    
+    **Problems:**
+    - No URL provided
+    - Too broad
+    - No actionable criteria
+    - Binary yes/no doesn't help
+  </Tab>
+  
+  <Tab title="✅ Better">
+    ```text
+    Analyze the accessibility of https://my-site.com 
+    and summarize the main issues by severity
+    ```
+    
+    **Improvements:**
+    - Specific URL
+    - Asks for analysis, not yes/no
+    - Requests organized output (by severity)
+    - Actionable
+  </Tab>
+</Tabs>
+
+---
+
+### No Action Context
+
+<Tabs>
+  <Tab title="❌ Bad">
+    ```text
+    Analyze https://example.com
+    ```
+    
+    **Problems:**
+    - No goal stated
+    - No guidance on what to do with results
+    - Unclear what you're optimizing for
+  </Tab>
+  
+  <Tab title="✅ Better">
+    ```text
+    Analyze https://example.com and create a prioritized list 
+    of fixes I can complete this sprint
+    ```
+    
+    **Improvements:**
+    - Clear goal (sprint planning)
+    - Asks for prioritization
+    - Time-bound scope
+    - Ready for action
+  </Tab>
+</Tabs>
+
+---
+
+### Mixing Analysis Types
+
+<Tabs>
+  <Tab title="❌ Bad">
+    ```text
+    Analyze https://example.com and also src/components/*.vue
+    ```
+    
+    **Problems:**
+    - Mixing live URL with source files
+    - Different analysis types
+    - Unclear priority
+  </Tab>
+  
+  <Tab title="✅ Better">
+    Do two separate analyses:
+    
+    ```text
+    1. Analyze the accessibility of https://example.com
+    
+    2. Review src/components/*.vue for accessibility patterns
+    ```
+    
+    **Improvements:**
+    - Separated concerns
+    - Clear sequence
+    - Each analysis is focused
+  </Tab>
+</Tabs>
+
+---
+
+### Missing URL
+
+<Tabs>
+  <Tab title="❌ Bad">
+    ```text
+    Check the contrast of my page
+    ```
+    
+    **Problems:**
+    - No URL
+    - "my page" is ambiguous
+    - Can't be executed
+  </Tab>
+  
+  <Tab title="✅ Better">
+    ```text
+    Check the contrast of https://my-site.com/landing-page
+    ```
+    
+    **Improvements:**
+    - Specific URL
+    - Can be executed immediately
+    - Clear target
+  </Tab>
+</Tabs>
+
+---
+
+### Overly Broad
+
+<Tabs>
+  <Tab title="❌ Bad">
+    ```text
+    Find all accessibility problems everywhere
+    ```
+    
+    **Problems:**
+    - No target specified
+    - "Everywhere" is impossible
+    - No prioritization
+    - Overwhelming results
+  </Tab>
+  
+  <Tab title="✅ Better">
+    ```text
+    Analyze https://my-site.com with all available tools 
+    and group issues by WCAG principle
+    ```
+    
+    **Improvements:**
+    - Specific target
+    - Uses all tools for coverage
+    - Organized output (by WCAG principle)
+    - Manageable scope
+  </Tab>
+</Tabs>
+
+---
+
+## Best Practices
+
+### 1. Be Specific About What You Want
+
+<CardGroup cols={2}>
+  <Card title="❌ Vague" icon="circle-xmark">
+    "Check my site"
+    
+    "Find problems"
+    
+    "Is it accessible?"
+  </Card>
+  <Card title="✅ Specific" icon="circle-check">
+    "Analyze https://example.com"
+    
+    "List critical and serious issues"
+    
+    "Does it meet WCAG AA requirements?"
+  </Card>
+</CardGroup>
+
+### 2. Provide Context
+
+Include relevant information:
+
+<AccordionGroup>
+  <Accordion title="URL or HTML content" icon="link">
+    **What to analyze**
+    
+    ✅ URL: `https://my-site.com/page`
+    
+    ✅ HTML: Paste HTML snippet directly
+    
+    ❌ "My homepage" (ambiguous)
+  </Accordion>
+  
+  <Accordion title="Target audience" icon="users">
+    **Which users to prioritize**
+    
+    ✅ "Focus on screen reader users"
+    
+    ✅ "Prioritize keyboard navigation issues"
+    
+    ✅ "Check for color blind users"
+  </Accordion>
+  
+  <Accordion title="Timeline" icon="clock">
+    **When fixes are needed**
+    
+    ✅ "Launching in 2 days"
+    
+    ✅ "Planning next sprint"
+    
+    ✅ "Long-term backlog review"
+  </Accordion>
+  
+  <Accordion title="Scope" icon="bullseye">
+    **Specific sections or components**
+    
+    ✅ "Only the checkout flow"
+    
+    ✅ "Just the header component"
+    
+    ✅ "Focus on the dashboard"
+  </Accordion>
+</AccordionGroup>
+
+### 3. Request Structured Output
+
+Ask for organization that helps you take action:
+
+<CodeGroup>
+```text By Priority and Effort
+Group issues by:
+1. Critical + low effort (fix today)
+2. High + low effort (fix this week)
+3. Everything else by WCAG principle
+```
+
+```text By User Impact
+Organize issues by affected user groups:
+1. Screen reader users
+2. Keyboard-only users
+3. Low vision users
+```
+
+```text By WCAG Level
+Show me:
+1. All WCAG Level A violations (must fix)
+2. Level AA violations (should fix)
+3. Level AAA opportunities (nice to have)
+```
+</CodeGroup>
+
+### 4. Use MCP Prompts for Common Tasks
+
+For standard workflows, use the built-in MCP prompts:
+
+| Task | MCP Prompt | When to Use |
+|------|------------|-------------|
+| Full audit before release | `full-accessibility-audit` | Pre-deployment |
+| Quick check during development | `quick-accessibility-check` | Feature branches |
+| Deployment decision | `pre-deploy-check` | GO/NO-GO decision |
+| Color contrast review | `contrast-check` | Design QA |
+| Sprint planning | `quick-wins-report` | Backlog grooming |
+| Learning about WCAG | `explain-wcag-criterion` | Team education |
+| Lighthouse scoring | `lighthouse-audit` | Tracking metrics |
+| Score improvement plan | `lighthouse-score-improvement` | Setting goals |
+
+**Usage:**
+```text
+Use the pre-deploy-check prompt for https://staging.my-site.com
+```
+
+<Tip>
+  MCP prompts provide consistent, well-structured output for common scenarios.
+</Tip>
+
+### 5. Iterate Based on Results
+
+Start broad, then narrow down:
+
+<Steps>
+  <Step title="Initial broad analysis">
+    ```
+    Analyze https://my-site.com with all tools
+    ```
+  </Step>
+  
+  <Step title="Focus on critical issues">
+    ```
+    Focus on the 5 critical issues and suggest fixes
+    ```
+  </Step>
+  
+  <Step title="Deep dive on specific issue">
+    ```
+    Explain the color-contrast issue in detail with code examples
+    ```
+  </Step>
+  
+  <Step title="Verify fixes">
+    ```
+    Re-check the contrast after applying the suggested fixes
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Prompt Templates
+
+Copy and customize these templates:
+
+### Development Check
+```text
+Analyze https://[your-site]/[page] and show me:
+1. Critical issues that block functionality
+2. Quick wins (high priority + low effort)
+3. Grouped by WCAG principle
+```
+
+### Sprint Planning
+```text
+Analyze https://[your-site] and create a prioritized list of:
+- High/critical priority issues
+- With low/medium remediation effort
+- That can be completed in a 2-week sprint
+```
+
+### Pre-Deployment
+```text
+We're deploying https://[staging-url] tomorrow.
+Show me critical issues that would block the release.
+Focus on WCAG Level A violations.
+```
+
+### Contrast Check
+```text
+Check the color contrast of https://[your-site]
+for WCAG [AA/AAA] compliance.
+Suggest color fixes that maintain brand colors as much as possible.
+```
+
+### Learning / Training
+```text
+Analyze https://[example-site] and:
+1. Find examples of [specific issue type]
+2. Explain why it's a problem
+3. Show how it impacts [specific user group]
+4. Provide step-by-step fix with code examples
+```
+
+### Comparison
+```text
+Compare the accessibility of:
+1. Current production: https://[prod-url]
+2. New version: https://[staging-url]
+
+What improved? What regressed?
+```
+
+---
+
+## Advanced Prompt Techniques
+
+### Filtering and Sorting
+
+```text
+Analyze https://my-site.com and show me:
+- Only severity: critical or serious
+- Affecting: screen-reader users
+- WCAG Level: A or AA
+- Sorted by: remediationEffort (low first)
+```
+
+### Conditional Logic
+
+```text
+Analyze https://my-site.com.
+If Lighthouse score > 90: show me areas for AAA compliance
+If Lighthouse score < 90: show me issues preventing a 90+ score
+```
+
+### Multi-Step Analysis
+
+```text
+1. Run full analysis on https://my-site.com
+2. Identify the 3 most impactful issues by affected user count
+3. For each issue, provide:
+   - WCAG explanation
+   - Code example showing the problem
+   - Code example showing the fix
+   - Estimated time to fix
+4. Create a GitHub issue template for each
+```
+
+### Comparison with Context
+
+```text
+We redesigned our homepage. Compare:
+- Old: https://my-site.com/old-homepage
+- New: https://my-site.com/new-homepage
+
+Did we introduce any new accessibility issues?
+What improved?
+```
+
+---
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Recommended workflows for common tasks
+  </Card>
+  <Card title="Interpreting Results" icon="chart-line" href="/guides/interpreting-results">
+    How to prioritize findings
+  </Card>
+  <Card title="Prompts Reference" icon="book" href="/prompts/full-accessibility-audit">
+    Available MCP prompts
+  </Card>
+  <Card title="MCP Server Concepts" icon="server" href="/concepts/mcp-server">
+    Understanding MCP tools and prompts
+  </Card>
+</CardGroup>

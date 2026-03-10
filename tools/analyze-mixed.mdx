@@ -1,0 +1,493 @@
+---
+title: analyze-mixed
+description: Combined accessibility analysis using multiple engines in parallel with intelligent deduplication
+---
+
+Runs multiple accessibility analysis tools (axe-core and Pa11y) in parallel on the same target and combines the results. Issues are deduplicated based on WCAG criterion and element location, providing maximum coverage while avoiding duplicate reports.
+
+## Best For
+
+<Check>Complete accessibility overview</Check>
+<Check>Cross-validation between multiple engines</Check>
+<Check>Maximum issue coverage</Check>
+<Check>Comparing tool outputs for the same page</Check>
+
+## Parameters
+
+<ParamField path="url" type="string">
+  URL of the page to analyze
+  
+  <Note>Either `url` or `html` is required, but not both.</Note>
+</ParamField>
+
+<ParamField path="html" type="string">
+  Raw HTML content to analyze (alternative to URL)
+  
+  Useful for analyzing HTML snippets with multiple validation engines.
+</ParamField>
+
+<ParamField path="tools" type="array" default='["axe-core", "pa11y"]'>
+  Tools to run: `"axe-core"`, `"pa11y"`, `"lighthouse"`
+  
+  ```json
+  ["axe-core", "pa11y"]
+  ```
+  
+  <Note>Lighthouse requires a live URL — it will be skipped if you provide raw HTML.</Note>
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configuration options for the analysis
+  
+  <Expandable title="properties">
+    <ParamField path="wcagLevel" type="string" default="AA">
+      WCAG conformance level: `"A"`, `"AA"`, or `"AAA"`
+    </ParamField>
+    
+    <ParamField path="deduplicateResults" type="boolean" default={true}>
+      Remove duplicate issues found by multiple tools
+      
+      Issues are considered duplicates if they:
+      - Reference the same WCAG criterion
+      - Target the same or similar DOM element
+      - Report the same type of violation
+    </ParamField>
+    
+    <ParamField path="browser" type="object">
+      Browser behavior options
+      
+      <Expandable title="properties">
+        <ParamField path="waitForSelector" type="string">
+          CSS selector to wait for before analysis (useful for SPAs)
+        </ParamField>
+        
+        <ParamField path="waitForTimeout" type="number">
+          Milliseconds to wait before analysis (max 60,000ms)
+        </ParamField>
+        
+        <ParamField path="viewport" type="object">
+          Viewport dimensions
+          
+          <Expandable title="properties">
+            <ParamField path="width" type="number" default="1280">
+              Viewport width in pixels
+            </ParamField>
+            <ParamField path="height" type="number" default="720">
+              Viewport height in pixels
+            </ParamField>
+          </Expandable>
+        </ParamField>
+        
+        <ParamField path="ignoreHTTPSErrors" type="boolean" default={false}>
+          Ignore HTTPS certificate errors (for local dev servers)
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean" required>
+  Whether all analyses completed successfully
+</ResponseField>
+
+<ResponseField name="target" type="string" required>
+  The analyzed URL or `"[html content]"`
+</ResponseField>
+
+<ResponseField name="toolsUsed" type="array" required>
+  List of tools that were run (e.g., `["axe-core", "pa11y"]`)
+</ResponseField>
+
+<ResponseField name="issueCount" type="number" required>
+  Number of unique issues (after deduplication)
+</ResponseField>
+
+<ResponseField name="deduplicatedCount" type="number" required>
+  Total issues before deduplication
+  
+  <Tip>Compare this with `issueCount` to see how many duplicates were removed.</Tip>
+</ResponseField>
+
+<ResponseField name="issues" type="array" required>
+  Combined and deduplicated issues from all tools
+  
+  <Note>See individual tool documentation for issue object structure.</Note>
+</ResponseField>
+
+<ResponseField name="issuesByWCAG" type="object" required>
+  Issues grouped by WCAG criterion
+  
+  ```json
+  {
+    "1.1.1": [
+      { "tool": "axe-core", "ruleId": "image-alt" },
+      { "tool": "axe-core", "ruleId": "input-image-alt" }
+    ],
+    "1.3.1": [
+      { "tool": "pa11y", "ruleId": "WCAG2AA.Principle1..." }
+    ]
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="summary" type="object" required>
+  Aggregated statistics
+  
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total number of unique issues
+    </ResponseField>
+    
+    <ResponseField name="bySeverity" type="object">
+      Issue counts by severity level
+      
+      ```json
+      {
+        "critical": 2,
+        "serious": 4,
+        "moderate": 2,
+        "minor": 0
+      }
+      ```
+    </ResponseField>
+    
+    <ResponseField name="byPrinciple" type="object">
+      Issue counts by POUR principle
+      
+      ```json
+      {
+        "perceivable": 5,
+        "operable": 3,
+        "understandable": 0,
+        "robust": 0
+      }
+      ```
+    </ResponseField>
+    
+    <ResponseField name="byTool" type="object">
+      Issue count per tool
+      
+      ```json
+      {
+        "axe-core": 5,
+        "pa11y": 3
+      }
+      ```
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="individualResults" type="array" required>
+  Raw results from each tool
+  
+  <Expandable title="Tool Result Object">
+    <ResponseField name="tool" type="string">
+      Tool name (e.g., `"axe-core"`, `"pa11y"`)
+    </ResponseField>
+    
+    <ResponseField name="success" type="boolean">
+      Whether that tool succeeded
+    </ResponseField>
+    
+    <ResponseField name="issues" type="array">
+      Issues found by that tool (before deduplication)
+    </ResponseField>
+    
+    <ResponseField name="duration" type="number">
+      Duration for that tool in milliseconds
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Total analysis duration in milliseconds (tools run in parallel)
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```text Natural Language
+Analyze the accessibility of https://example.com using all available tools
+```
+
+```json JSON Input
+{
+  "url": "https://example.com",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "wcagLevel": "AA",
+    "deduplicateResults": true
+  }
+}
+```
+
+```json Without Deduplication
+{
+  "url": "https://example.com",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "deduplicateResults": false
+  }
+}
+```
+
+```json All Three Tools
+{
+  "url": "https://example.com",
+  "tools": ["axe-core", "pa11y", "lighthouse"],
+  "options": {
+    "wcagLevel": "AA"
+  }
+}
+```
+
+```json Mobile Viewport
+{
+  "url": "https://responsive-site.com",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "wcagLevel": "AA",
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
+```
+
+```json Wait for SPA Content
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "browser": {
+      "waitForSelector": "[data-loaded='true']",
+      "waitForTimeout": 5000
+    }
+  }
+}
+```
+
+```json Raw HTML Analysis
+{
+  "html": "<html><body><img src='photo.jpg'><button>Click</button></body></html>",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "wcagLevel": "AA"
+  }
+}
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "success": true,
+  "target": "https://example.com",
+  "toolsUsed": ["axe-core", "pa11y"],
+  "issueCount": 8,
+  "deduplicatedCount": 12,
+  "issues": [
+    {
+      "id": "axe-core:image-alt:a3f8b9",
+      "ruleId": "image-alt",
+      "tool": "axe-core",
+      "severity": "critical",
+      "message": "Images must have alternate text",
+      "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**...",
+      "affectedUsers": ["screen-reader", "low-vision"],
+      "priority": "critical",
+      "remediationEffort": "low"
+    }
+  ],
+  "issuesByWCAG": {
+    "1.1.1": [
+      {
+        "tool": "axe-core",
+        "ruleId": "image-alt"
+      },
+      {
+        "tool": "axe-core",
+        "ruleId": "input-image-alt"
+      }
+    ],
+    "1.3.1": [
+      {
+        "tool": "pa11y",
+        "ruleId": "WCAG2AA.Principle1.Guideline1_3..."
+      }
+    ],
+    "2.1.1": [
+      {
+        "tool": "axe-core",
+        "ruleId": "button-name"
+      }
+    ]
+  },
+  "summary": {
+    "total": 8,
+    "bySeverity": {
+      "critical": 2,
+      "serious": 4,
+      "moderate": 2,
+      "minor": 0
+    },
+    "byPrinciple": {
+      "perceivable": 5,
+      "operable": 3,
+      "understandable": 0,
+      "robust": 0
+    },
+    "byTool": {
+      "axe-core": 5,
+      "pa11y": 3
+    }
+  },
+  "individualResults": [
+    {
+      "tool": "axe-core",
+      "success": true,
+      "issues": [],
+      "duration": 2340
+    },
+    {
+      "tool": "pa11y",
+      "success": true,
+      "issues": [],
+      "duration": 1890
+    }
+  ],
+  "duration": 2500
+}
+```
+
+## How Deduplication Works
+
+When `deduplicateResults: true` (default), issues are considered duplicates if they:
+
+1. **Reference the same WCAG criterion** (e.g., both report WCAG 1.1.1)
+2. **Target the same or similar DOM element** (normalized selector matching)
+3. **Report the same type of violation** (e.g., missing alt text)
+
+The tool with higher confidence or more detailed information is kept. The `deduplicatedCount` field shows how many issues were found before deduplication.
+
+### Example: Same Issue, Different Tools
+
+**axe-core reports:**
+```json
+{
+  "tool": "axe-core",
+  "ruleId": "image-alt",
+  "location": { "selector": "img:nth-child(2)" }
+}
+```
+
+**Pa11y reports:**
+```json
+{
+  "tool": "pa11y",
+  "ruleId": "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37",
+  "location": { "selector": "html > body > img:nth-child(2)" }
+}
+```
+
+**After deduplication:** Only one issue is reported (typically the axe-core version due to higher confidence).
+
+<Tip>
+  Set `deduplicateResults: false` to see all issues from all tools, useful for comparing tool outputs or debugging.
+</Tip>
+
+## Use Cases
+
+### Comprehensive Pre-deployment Audit
+
+```text
+Run a complete accessibility analysis on https://staging.myapp.com before deploying to production
+```
+
+Catch the maximum number of issues by running all tools together.
+
+### Cross-validation Between Tools
+
+```json
+{
+  "url": "https://example.com",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "deduplicateResults": false
+  }
+}
+```
+
+Compare what each tool finds to understand their different perspectives.
+
+### Maximum Confidence in Results
+
+```text
+Analyze https://example.com with axe-core and Pa11y, show me only issues found by both tools
+```
+
+Issues found by multiple tools are highly reliable (low false positive rate).
+
+### Mobile Accessibility Audit
+
+```json
+{
+  "url": "https://responsive-site.com",
+  "tools": ["axe-core", "pa11y"],
+  "options": {
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
+```
+
+Test mobile-specific accessibility issues with multiple engines.
+
+## Tool Comparison
+
+| Feature | axe-core | Pa11y |
+|---------|----------|-------|
+| **Selector** | Compact CSS | Full CSS path |
+| **Severities** | 4 levels | 3 types |
+| **False positives** | Few | Moderate |
+| **Speed** | ~2-3s | ~2s |
+| **Standards** | WCAG 2.0/2.1 | WCAG 2.0/2.1, Section 508 |
+
+### Benefits of Running Both
+
+- **Validation** - Issues found by both tools are highly reliable
+- **Coverage** - Each tool catches issues the other might miss
+- **Confidence** - Cross-referenced findings reduce false positives
+- **Standards** - Pa11y adds Section 508 compliance checking
+
+<Note>
+  The `individualResults` field lets you see exactly what each tool found separately, useful for understanding tool differences.
+</Note>
+
+## Related Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass" href="/tools/analyze-with-axe">
+    Run only axe-core for fast, reliable results
+  </Card>
+  <Card title="analyze-with-pa11y" icon="check-circle" href="/tools/analyze-with-pa11y">
+    Run only Pa11y for Section 508 compliance
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+    Get an accessibility score with Lighthouse
+  </Card>
+  <Card title="Full Accessibility Audit" icon="clipboard-check" href="/prompts/full-accessibility-audit">
+    Comprehensive audit workflow
+  </Card>
+</CardGroup>

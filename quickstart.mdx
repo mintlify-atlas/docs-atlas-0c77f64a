@@ -1,80 +1,297 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get AccessibilityHub running in 5 minutes
 ---
 
-## Get started in three steps
+Get started with AccessibilityHub in just a few minutes. This guide will have you analyzing web pages for accessibility issues through your AI assistant.
 
-Get your documentation site running locally and make your first customization.
+## Installation
 
-### Step 1: Set up your local environment
+AccessibilityHub can be run without installation using npx, or installed globally for faster startup.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<CodeGroup>
+```bash npm
+npm install -g accessibility-hub
+```
 
-### Step 2: Deploy your changes
+```bash pnpm
+pnpm add -g accessibility-hub
+```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+```bash npx (no install)
+npx -y accessibility-hub
+```
+</CodeGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  The npx approach (no installation) is recommended for MCP client configurations as it ensures you always use the latest version.
 </Note>
+
+## Configure Your MCP Client
+
+Choose your MCP client and add AccessibilityHub to its configuration:
+
+<Tabs>
+  <Tab title="Claude Desktop">
+    Add to your Claude Desktop configuration file:
+
+    **Configuration file location:**
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+    - Linux: `~/.config/Claude/claude_desktop_config.json`
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+
+    After editing the config file, restart Claude Desktop.
+  </Tab>
+
+  <Tab title="Cursor">
+    **One-click install:**
+
+    <a href="https://cursor.com/en/install-mcp?name=accessibility-hub&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFjY2Vzc2liaWxpdHktaHViIl19">
+      <img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="32" />
+    </a>
+
+    **Or add manually** to `.cursor/mcp.json` in your project:
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+
+    Restart Cursor after adding the configuration.
+  </Tab>
+
+  <Tab title="Windsurf">
+    Add to `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+
+    Restart Windsurf after editing the config.
+  </Tab>
+
+  <Tab title="Claude Code CLI">
+    Add the server using the Claude CLI:
+
+    ```bash
+    claude mcp add accessibility-hub -- npx -y accessibility-hub
+    ```
+
+    Verify it was added:
+
+    ```bash
+    claude mcp list
+    ```
+  </Tab>
+</Tabs>
+
+<Info>
+  On first run, Puppeteer will download Chrome/Chromium automatically. This may take a few minutes.
+</Info>
+
+## Verify Installation
+
+After configuring your MCP client:
+
+<Steps>
+  <Step title="Restart your MCP client">
+    Completely restart Claude Desktop, Cursor, Windsurf, or your CLI client.
+  </Step>
+  <Step title="Check available tools">
+    Ask your AI assistant: "What accessibility tools are available?"
+
+    You should see tools like `analyze-with-axe`, `analyze-with-pa11y`, `analyze-contrast`, `analyze-with-lighthouse`, and `analyze-mixed`.
+  </Step>
+  <Step title="Run your first analysis">
+    Try: "Analyze the accessibility of https://example.com"
+  </Step>
+</Steps>
+
+## Your First Analysis
+
+Let's run a quick accessibility check:
+
+<CodeGroup>
+```text Simple Analysis
+Analyze the accessibility of https://example.com
+```
+
+```text With Specific Tool
+Use axe-core to analyze https://example.com and show critical issues
+```
+
+```text Color Contrast Check
+Check the color contrast of https://example.com for WCAG AA compliance
+```
+
+```text Lighthouse Score
+What's the Lighthouse accessibility score for https://example.com?
+```
+</CodeGroup>
+
+## Understanding Results
+
+AccessibilityHub returns enriched results with human context:
+
+```json
+{
+  "ruleId": "image-alt",
+  "severity": "serious",
+  "wcag": {
+    "criterion": "1.1.1",
+    "level": "A",
+    "principle": "perceivable"
+  },
+  "message": "Images must have alternate text",
+  "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**...",
+  "affectedUsers": ["screen-reader", "low-vision"],
+  "priority": "critical",
+  "remediationEffort": "low",
+  "suggestedActions": [
+    "Add descriptive alt attribute to images",
+    "Use aria-label for decorative icons with function"
+  ]
+}
+```
+
+### Key Fields
+
+- **severity** - `critical`, `serious`, `moderate`, or `minor`
+- **wcag** - Which WCAG criterion is violated
+- **affectedUsers** - Who experiences this barrier (screen-reader, keyboard-only, low-vision, etc.)
+- **priority** - Suggested fix priority based on user impact
+- **remediationEffort** - Estimated effort: `low`, `medium`, or `high`
+- **suggestedActions** - Step-by-step fixes
+
+## Common Use Cases
+
+<CardGroup cols={2}>
+  <Card title="Quick Page Audit" icon="gauge-high">
+    ```
+    Analyze https://my-site.com with all tools
+    ```
+    Uses `analyze-mixed` to run axe-core and Pa11y in parallel with deduplication.
+  </Card>
+
+  <Card title="Pre-Deploy Check" icon="shield-check">
+    ```
+    Use the pre-deploy-check prompt for
+    https://staging.my-app.com
+    ```
+    Get a GO/NO-GO decision with blocking issues highlighted.
+  </Card>
+
+  <Card title="Color Contrast Review" icon="droplet">
+    ```
+    Check the contrast of https://my-site.com
+    with WCAG AAA level
+    ```
+    Get detailed contrast ratios with suggested color fixes.
+  </Card>
+
+  <Card title="Lighthouse Score" icon="chart-line">
+    ```
+    What's the Lighthouse accessibility
+    score and how can I improve it?
+    ```
+    Get a 0-100 score with prioritized improvement recommendations.
+  </Card>
+</CardGroup>
+
+## Using Pre-Built Prompts
+
+AccessibilityHub includes prompt templates for common workflows:
+
+<CodeGroup>
+```text Full Audit
+Use the full-accessibility-audit prompt with:
+- url: https://example.com
+- wcagLevel: AA
+```
+
+```text Quick Wins
+Use the quick-wins-report prompt for https://example.com
+```
+
+```text Score Improvement
+Use the lighthouse-score-improvement prompt with:
+- url: https://example.com
+- targetScore: 90
+```
+</CodeGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Server not starting">
+    - Ensure Node.js ≥ 20 is installed: `node --version`
+    - Check that npx can find the package: `npx -y accessibility-hub --help`
+    - Verify JSON syntax in your MCP client config file
+    - Check client logs for detailed error messages
+  </Accordion>
+
+  <Accordion title="Chrome/Puppeteer issues">
+    - On first run, Puppeteer downloads Chrome (may take a few minutes)
+    - On Linux servers, install dependencies:
+      ```bash
+      apt-get install libnss3 libatk1.0-0 libatk-bridge2.0-0 \
+        libcups2 libxcomposite1 libxrandr2
+      ```
+    - If behind a proxy, set `PUPPETEER_SKIP_DOWNLOAD=true` and install Chrome manually
+  </Accordion>
+
+  <Accordion title="Tools not appearing">
+    - Completely restart your MCP client (not just reload)
+    - Check the server is listed in your client's MCP servers list
+    - Look for connection errors in client logs
+    - Try asking explicitly: "List all available MCP tools"
+  </Accordion>
+
+  <Accordion title="Slow analysis">
+    - First run is slower due to Chrome download
+    - Complex pages take longer to analyze (2-5 seconds typical)
+    - Using `analyze-mixed` runs multiple tools in parallel
+    - For faster results, use single tools like `analyze-with-axe`
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Accessibility Testing Concepts" icon="book-open" href="/concepts/accessibility-testing">
+    Learn about the tools and methodologies
+  </Card>
+  <Card title="Effective Prompts" icon="messages" href="/guides/effective-prompts">
+    Tips for writing better accessibility prompts
+  </Card>
+  <Card title="Workflows Guide" icon="diagram-project" href="/guides/workflows">
+    Recommended workflows for common tasks
+  </Card>
+  <Card title="Interpreting Results" icon="magnifying-glass-chart" href="/guides/interpreting-results">
+    How to prioritize and act on findings
+  </Card>
+</CardGroup>

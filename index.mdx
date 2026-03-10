@@ -1,97 +1,124 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Welcome to AccessibilityHub"
+description: "MCP Server for orchestrating web accessibility tools with enriched WCAG compliance reporting"
 ---
 
-## Setting up
+<div className="flex flex-col items-center justify-center text-center py-12">
+  <h1 className="text-5xl font-bold mb-6" style={{ color: '#848c8e' }}>
+    AccessibilityHub
+  </h1>
+  <p className="text-xl text-gray-300 max-w-2xl mb-8">
+    Orchestrate axe-core, Pa11y, and Lighthouse accessibility testing through a unified MCP server. Get comprehensive WCAG compliance reports with human-readable context.
+  </p>
+  <div className="flex gap-4 mb-12">
+    <a 
+      href="/quickstart" 
+      className="px-6 py-3 rounded-md font-semibold"
+      style={{ backgroundColor: '#238636', color: '#ffffff' }}
+    >
+      Get Started
+    </a>
+    <a 
+      href="https://github.com/drzkn/AccessibilityHub" 
+      className="px-6 py-3 rounded-md font-semibold border"
+      style={{ borderColor: '#848c8e', color: '#ffffff' }}
+    >
+      View on GitHub
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## Key Features
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Multi-Tool Analysis" icon="magnifying-glass-chart">
+    Run axe-core, Pa11y, and Lighthouse in parallel or individually. Combine results for comprehensive accessibility insights.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Enriched WCAG Context" icon="book-open">
+    Every issue includes WCAG criterion explanations, affected user groups, priority levels, and step-by-step remediation guidance.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Color Contrast Analysis" icon="palette">
+    Check WCAG 2.1 and APCA contrast ratios with detailed threshold information and fix suggestions.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Pre-built Prompts" icon="comments">
+    8 ready-to-use prompt templates for audits, quick checks, score improvements, and WCAG criterion explanations.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Quick Start
 
-Everything you need to create world-class documentation.
+Get AccessibilityHub running in your MCP client in minutes.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Install the package">
+    <CodeGroup>
+    ```bash npm
+    npm install -g accessibility-hub
+    ```
+    ```bash pnpm
+    pnpm add -g accessibility-hub
+    ```
+    ```bash npx
+    npx -y accessibility-hub
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Configure your MCP client">
+    Add to your Claude Desktop, Cursor, or Windsurf configuration:
+    
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Start analyzing">
+    Ask your AI assistant:
+    
+    > "Analyze the accessibility of https://example.com"
+  </Step>
+</Steps>
 
-## Need inspiration?
+## Available Tools
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={3}>
+  <Card title="analyze-with-axe" icon="a" href="/tools/analyze-with-axe">
+    Detailed axe-core analysis with WCAG mappings
+  </Card>
+  <Card title="analyze-with-pa11y" icon="p" href="/tools/analyze-with-pa11y">
+    Pa11y testing with HTML code snippets
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+    Lighthouse accessibility scores (0-100)
+  </Card>
+  <Card title="analyze-contrast" icon="droplet" href="/tools/analyze-contrast">
+    WCAG 2.1 and APCA contrast checking
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Run multiple tools in parallel
+  </Card>
+</CardGroup>
+
+## Explore Documentation
+
+<CardGroup cols={2}>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/mcp-server">
+    Learn about MCP servers and accessibility testing fundamentals
+  </Card>
+  <Card title="Guides" icon="map" href="/guides/workflows">
+    Recommended workflows and effective prompt strategies
+  </Card>
+  <Card title="Prompts Reference" icon="comments-question" href="/prompts/overview">
+    Pre-built templates for audits and workflows
+  </Card>
+  <Card title="Resources" icon="database" href="/resources/overview">
+    WCAG criteria, contrast thresholds, and Lighthouse audit data
+  </Card>
+</CardGroup>

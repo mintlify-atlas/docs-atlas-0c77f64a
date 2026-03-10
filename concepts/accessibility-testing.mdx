@@ -1,0 +1,300 @@
+---
+title: Accessibility Testing
+description: Overview of web accessibility testing and the tools used in AccessibilityHub
+---
+
+Web accessibility testing ensures that websites and applications are usable by everyone, including people with disabilities. AccessibilityHub integrates three powerful testing tools to provide comprehensive accessibility analysis.
+
+## Why Accessibility Testing Matters
+
+Accessibility testing is essential because:
+
+<CardGroup cols={2}>
+  <Card title="Legal Compliance" icon="gavel">
+    Many countries require WCAG compliance for public-facing websites (ADA in the US, EAA in EU)
+  </Card>
+  <Card title="Wider Audience" icon="users">
+    15% of the world's population has some form of disability
+  </Card>
+  <Card title="Better UX" icon="sparkles">
+    Accessible sites benefit all users with clearer navigation and structure
+  </Card>
+  <Card title="SEO Benefits" icon="chart-line">
+    Semantic HTML and proper structure improve search engine rankings
+  </Card>
+</CardGroup>
+
+## Testing Tools
+
+AccessibilityHub integrates three industry-standard testing tools, each with different strengths:
+
+### axe-core
+
+<Card title="axe-core" icon="magnifying-glass" href="/tools/analyze-with-axe">
+  Fast, accurate, and widely adopted accessibility testing engine by Deque Systems
+</Card>
+
+**Strengths:**
+- Very low false positive rate
+- Fast execution (~2-3 seconds)
+- Industry standard used by Microsoft, Google, and government agencies
+- Excellent WCAG coverage
+
+**Best for:**
+- CI/CD pipelines
+- Automated testing
+- Quick validation during development
+
+**Example issues detected:**
+- Missing alt text on images
+- Color contrast violations
+- Missing form labels
+- Invalid ARIA usage
+
+```json
+{
+  "tool": "analyze-with-axe",
+  "url": "https://example.com"
+}
+```
+
+### Pa11y
+
+<Card title="Pa11y" icon="clipboard-check" href="/tools/analyze-with-pa11y">
+  Accessibility testing tool built on HTML CodeSniffer
+</Card>
+
+**Strengths:**
+- Comprehensive HTML structure validation
+- Detailed selector information
+- Good for catching HTML semantic issues
+- Moderate execution speed (~2 seconds)
+
+**Best for:**
+- Validating HTML semantics
+- Catching structural issues
+- Cross-validation with axe-core
+
+**Example issues detected:**
+- Improper heading hierarchy
+- Missing landmarks
+- Table structure problems
+- Document structure violations
+
+```json
+{
+  "tool": "analyze-with-pa11y",
+  "url": "https://example.com"
+}
+```
+
+### Lighthouse
+
+<Card title="Lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+  Google's automated testing tool providing accessibility scores from 0-100
+</Card>
+
+**Strengths:**
+- Provides overall accessibility score (0-100)
+- Detailed audit results with WCAG mappings
+- Part of Chrome DevTools ecosystem
+- Industry-recognized scoring standard
+
+**Best for:**
+- High-level accessibility metrics
+- Tracking improvements over time
+- Pre-deployment validation
+- Stakeholder reporting
+
+**Example metrics:**
+- Overall accessibility score: 87/100
+- Passed audits: 42
+- Failed audits: 8
+- Individual audit scores and impact
+
+```json
+{
+  "tool": "analyze-with-lighthouse",
+  "url": "https://example.com"
+}
+```
+
+### Color Contrast Analysis
+
+<Card title="Contrast Analyzer" icon="palette" href="/tools/analyze-contrast">
+  Specialized tool for color contrast validation with fix suggestions
+</Card>
+
+**Strengths:**
+- Calculates exact contrast ratios
+- Suggests compliant color alternatives
+- Supports WCAG 2.1 and APCA (WCAG 3.0 draft)
+- Very fast (~1-2 seconds)
+
+**Best for:**
+- Design system validation
+- Color palette compliance
+- Quick contrast checks
+- Preparing for WCAG 3.0
+
+**Example output:**
+- Current ratio: 3.2:1 (fails WCAG AA)
+- Required ratio: 4.5:1
+- Suggested fix: Darken text to #333333 (ratio 5.1:1)
+
+```json
+{
+  "tool": "analyze-contrast",
+  "url": "https://example.com",
+  "options": {
+    "wcagLevel": "AA",
+    "suggestFixes": true
+  }
+}
+```
+
+## Combined Analysis
+
+For the most comprehensive results, use the **analyze-mixed** tool to run multiple tools in parallel:
+
+<Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+  Run axe-core, Pa11y, and Lighthouse in parallel and get deduplicated, unified results
+</Card>
+
+**Benefits:**
+- Maximum issue coverage
+- Automatic deduplication
+- Single unified report
+- Parallel execution for speed
+
+```json
+{
+  "tool": "analyze-mixed",
+  "url": "https://example.com"
+}
+```
+
+## Tool Comparison
+
+| Feature | axe-core | Pa11y | Lighthouse | Contrast |
+|---------|----------|-------|------------|----------|
+| **Speed** | ~2-3s | ~2s | ~5-10s | ~1-2s |
+| **False Positives** | Very Low | Moderate | Low | Very Low |
+| **WCAG Coverage** | Excellent | Good | Good | Specialized |
+| **Scoring** | ❌ | ❌ | ✅ (0-100) | ❌ |
+| **Fix Suggestions** | ❌ | ❌ | Limited | ✅ Colors |
+| **Best Use** | CI/CD | HTML validation | Metrics | Design QA |
+
+## WCAG Guidelines
+
+All tools test against the Web Content Accessibility Guidelines (WCAG):
+
+<AccordionGroup>
+  <Accordion title="Level A (Essential)">
+    **Minimum accessibility level**
+    
+    - Basic keyboard navigation
+    - Text alternatives for images
+    - Captions for audio content
+    - No keyboard traps
+    
+    Failing Level A means some users **cannot access** content at all.
+  </Accordion>
+
+  <Accordion title="Level AA (Recommended)">
+    **Standard for most websites**
+    
+    - Color contrast: 4.5:1 for text, 3:1 for large text
+    - Resize text up to 200%
+    - Multiple ways to navigate
+    - Clear focus indicators
+    
+    **Most legal requirements target Level AA compliance.**
+  </Accordion>
+
+  <Accordion title="Level AAA (Enhanced)">
+    **Highest accessibility level**
+    
+    - Color contrast: 7:1 for text, 4.5:1 for large text
+    - Sign language interpretation
+    - Extended audio descriptions
+    - Low background noise in audio
+    
+    AAA is not required for full site compliance but recommended for critical content.
+  </Accordion>
+</AccordionGroup>
+
+## Testing Workflow
+
+<Steps>
+  <Step title="Quick Check">
+    Use **analyze-with-axe** or **analyze-mixed** for a fast initial scan:
+    
+    ```
+    Analyze the accessibility of https://my-site.com
+    ```
+  </Step>
+
+  <Step title="Review Issues">
+    Prioritize issues by severity and remediation effort. Focus on:
+    - **Critical + Low effort** = Fix today
+    - **Serious + Low effort** = Quick wins
+  </Step>
+
+  <Step title="Contrast Check">
+    Run dedicated contrast analysis for design QA:
+    
+    ```
+    Check the color contrast of https://my-site.com
+    ```
+  </Step>
+
+  <Step title="Score Tracking">
+    Use Lighthouse for measurable progress:
+    
+    ```
+    Get the Lighthouse accessibility score for https://my-site.com
+    ```
+  </Step>
+
+  <Step title="Fix and Retest">
+    Apply fixes and run analysis again to verify improvements.
+  </Step>
+</Steps>
+
+## Limitations of Automated Testing
+
+<Warning>
+  Automated tools can only detect **30-40% of accessibility issues**. Manual testing and user feedback are essential.
+</Warning>
+
+**Cannot be detected automatically:**
+- Logical heading order and content hierarchy
+- Quality of alt text (only detects if missing)
+- Keyboard navigation flow and usability
+- Screen reader announcement order
+- Clarity of error messages
+- Cognitive load and understandability
+
+**Best practice:** Combine automated testing with:
+- Manual keyboard testing
+- Screen reader testing (NVDA, JAWS, VoiceOver)
+- User testing with people with disabilities
+- Accessibility audits by experts
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Enriched Context" icon="book" href="/concepts/enriched-context">
+    Learn about the human context added to each issue
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Common testing workflows and use cases
+  </Card>
+  <Card title="Interpreting Results" icon="chart-line" href="/guides/interpreting-results">
+    How to prioritize and fix issues
+  </Card>
+  <Card title="Tools Reference" icon="wrench" href="/tools/analyze-with-axe">
+    Detailed tool documentation
+  </Card>
+</CardGroup>

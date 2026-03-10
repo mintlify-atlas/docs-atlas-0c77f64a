@@ -1,0 +1,506 @@
+---
+title: MCP Server
+description: Understanding how AccessibilityHub implements the Model Context Protocol
+---
+
+AccessibilityHub is a Model Context Protocol (MCP) server that exposes web accessibility testing capabilities to AI assistants and other MCP-compatible clients.
+
+## What is MCP?
+
+The **Model Context Protocol (MCP)** is an open protocol that enables AI assistants to connect to external data sources and tools. It provides a standardized way for AI models to:
+
+- **Access external tools** - Execute functions and retrieve results
+- **Read resources** - Access reference data and documentation
+- **Use prompts** - Leverage pre-defined prompt templates
+- **Maintain context** - Share information across interactions
+
+Think of MCP as a universal adapter that lets AI assistants interact with specialized systems in a consistent way.
+
+## How AccessibilityHub Implements MCP
+
+AccessibilityHub implements three core MCP primitives:
+
+<CardGroup cols={3}>
+  <Card title="Tools" icon="wrench">
+    5 accessibility analysis tools for testing web pages
+  </Card>
+  <Card title="Resources" icon="book">
+    WCAG criteria reference data and contrast thresholds
+  </Card>
+  <Card title="Prompts" icon="message">
+    8 pre-built prompt templates for common workflows
+  </Card>
+</CardGroup>
+
+### MCP Architecture
+
+```
+┌────────────────────┐
+│   MCP Client         │
+│  (Claude Desktop,   │
+│   Cursor, etc.)     │
+└─────────┬──────────┘
+         │
+         │ MCP Protocol
+         │ (JSON-RPC over stdio)
+         │
+┌────────┴────────────────────┐
+│   AccessibilityHub MCP Server   │
+│                                  │
+│  ┌──────────────────────┐  │
+│  │ Tools                 │  │
+│  │ - analyze-with-axe    │  │
+│  │ - analyze-with-pa11y  │  │
+│  │ - analyze-contrast    │  │
+│  │ - analyze-mixed       │  │
+│  │ - analyze-lighthouse  │  │
+│  └──────────────────────┘  │
+│                                  │
+│  ┌──────────────────────┐  │
+│  │ Resources             │  │
+│  │ - wcag://criteria     │  │
+│  │ - contrast://thresholds│ │
+│  │ - lighthouse://audits │  │
+│  └──────────────────────┘  │
+│                                  │
+│  ┌──────────────────────┐  │
+│  │ Prompts               │  │
+│  │ - full-audit          │  │
+│  │ - quick-check         │  │
+│  │ - pre-deploy-check    │  │
+│  └──────────────────────┘  │
+└──────────────────────────────────┘
+         │
+┌────────┴────────────────────┐
+│   Testing Tools               │
+│   - axe-core                  │
+│   - Pa11y                     │
+│   - Lighthouse                │
+│   - Puppeteer                 │
+└──────────────────────────────┘
+```
+
+## MCP Tools
+
+Tools are the primary way to execute accessibility analyses. AccessibilityHub provides 5 tools:
+
+### Tool Registration
+
+Tools are registered when the server starts (from `src/server.ts:47-62`):
+
+```typescript
+function registerTools(): void {
+  analyzeWithAxeTool.register(server);
+  analyzeWithPa11yTool.register(server);
+  analyzeMixedTool.register(server);
+  analyzeContrastTool.register(server);
+  analyzeWithLighthouseTool.register(server);
+}
+```
+
+### Available Tools
+
+<AccordionGroup>
+  <Accordion title="analyze-with-axe">
+    **Purpose:** Full accessibility analysis using axe-core
+    
+    **Best for:** Comprehensive WCAG 2.0/2.1 compliance checking
+
+    **Input Schema:**
+    - `url` or `html` (required)
+    - `options.wcagLevel` ("A", "AA", "AAA")
+    - `options.includeIncomplete` (boolean)
+    - `options.browser` (viewport, waitForSelector, etc.)
+
+    **Returns:** Issues with WCAG mappings, severity, affected users, remediation guidance
+  </Accordion>
+
+  <Accordion title="analyze-with-pa11y">
+    **Purpose:** Alternative WCAG testing engine
+    
+    **Best for:** Cross-validation with axe-core
+
+    **Input Schema:** Similar to analyze-with-axe
+
+    **Returns:** Issues in standardized format, can be combined with axe-core results
+  </Accordion>
+
+  <Accordion title="analyze-with-lighthouse">
+    **Purpose:** Google Lighthouse accessibility scoring
+    
+    **Best for:** Accessibility score (0-100) and score improvement tracking
+
+    **Input Schema:**
+    - `url` (required, no HTML support)
+    - `options.wcagLevel`
+    - `options.browser`
+
+    **Returns:** Score, audits, passed/failed checks, WCAG mappings
+  </Accordion>
+
+  <Accordion title="analyze-contrast">
+    **Purpose:** Dedicated color contrast analysis
+    
+    **Best for:** WCAG 2.1 and APCA contrast validation with color fix suggestions
+
+    **Input Schema:**
+    - `url` or `html`
+    - `options.wcagLevel` ("AA", "AAA")
+    - `options.contrastAlgorithm` ("WCAG21", "APCA")
+    - `options.selector` (scope to specific section)
+    - `options.suggestFixes` (boolean)
+
+    **Returns:** Contrast issues with current/required ratios, suggested colors, CSS fixes
+  </Accordion>
+
+  <Accordion title="analyze-mixed">
+    **Purpose:** Run multiple tools in parallel
+    
+    **Best for:** Maximum coverage with intelligent deduplication
+
+    **Input Schema:**
+    - `url` or `html`
+    - `tools` array (default: ["axe-core", "pa11y"])
+    - `options.deduplicateResults` (boolean)
+    - `options.wcagLevel`
+    - `options.browser`
+
+    **Returns:** Combined issues, individual tool results, deduplication stats
+  </Accordion>
+</AccordionGroup>
+
+### Tool Input Validation
+
+All tools use Zod schemas for input validation. Example from `src/tools/Axe/types/input.type.ts`:
+
+```typescript
+import { z } from 'zod';
+
+export const AxeToolInputSchema = z.object({
+  url: z.string().url().optional(),
+  html: z.string().optional(),
+  options: z.object({
+    wcagLevel: z.enum(['A', 'AA', 'AAA']).optional(),
+    includeIncomplete: z.boolean().optional(),
+    browser: z.object({
+      waitForSelector: z.string().optional(),
+      waitForTimeout: z.number().optional(),
+      viewport: z.object({
+        width: z.number().optional(),
+        height: z.number().optional()
+      }).optional()
+    }).optional()
+  }).optional()
+}).refine(
+  data => !!data.url || !!data.html,
+  { message: 'Either url or html must be provided' }
+);
+```
+
+## MCP Resources
+
+Resources provide read-only reference data that complements the analysis tools.
+
+### Resource Registration
+
+From `src/server.ts:82-91`:
+
+```typescript
+function registerResources(): void {
+  registerWcagResources(server);      // WCAG 2.1 criteria
+  registerContrastResources(server);  // Contrast thresholds
+  registerLighthouseResources(server); // Lighthouse audits
+}
+```
+
+### Available Resources
+
+<Tabs>
+  <Tab title="WCAG Criteria">
+    **URI Patterns:**
+    - `wcag://criteria` - All WCAG 2.1 criteria
+    - `wcag://criteria/{id}` - Specific criterion (e.g., `1.4.3`)
+    - `wcag://criteria/level/{level}` - Filter by A, AA, or AAA
+    - `wcag://criteria/principle/{principle}` - Filter by POUR principle
+
+    **Data Source:** `src/shared/data/wcag-criteria.json`
+
+    **Response Format:**
+    ```json
+    {
+      "criterion": "1.4.3",
+      "level": "AA",
+      "principle": "perceivable",
+      "title": "Contrast (Minimum)",
+      "description": "Text must have contrast ratio of 4.5:1...",
+      "userImpact": {
+        "affectedUsers": ["low-vision", "color-blind"],
+        "impactDescription": "...",
+        "realWorldExample": "..."
+      },
+      "remediation": {
+        "effort": "low",
+        "priority": "high",
+        "commonSolutions": ["..."]
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab title="Contrast Thresholds">
+    **URI Patterns:**
+    - `contrast://thresholds/wcag21` - WCAG 2.1 ratios
+    - `contrast://thresholds/apca` - APCA lightness values
+    - `contrast://algorithms` - Algorithm comparison
+
+    **Provides:**
+    - Required contrast ratios for different text sizes
+    - WCAG AA vs AAA requirements
+    - APCA threshold values
+    - Algorithm explanations
+  </Tab>
+
+  <Tab title="Lighthouse Audits">
+    **URI Patterns:**
+    - `lighthouse://audits` - All accessibility audits
+    - `lighthouse://audits/{auditId}` - Specific audit
+    - `lighthouse://audits/level/{level}` - Filter by WCAG level
+    - `lighthouse://audits/principle/{principle}` - Filter by principle
+
+    **Provides:**
+    - Lighthouse audit descriptions
+    - WCAG criterion mappings
+    - Score impact information
+  </Tab>
+</Tabs>
+
+## MCP Prompts
+
+Prompts are pre-defined templates for common workflows. They combine tool calls with structured guidance.
+
+### Prompt Registration
+
+From `src/server.ts:64-80`:
+
+```typescript
+function registerPrompts(): void {
+  const prompts = [
+    fullAccessibilityAuditPrompt,
+    lighthouseAuditPrompt,
+    quickAccessibilityCheckPrompt,
+    contrastCheckPrompt,
+    preDeployCheckPrompt,
+    quickWinsReportPrompt,
+    lighthouseScoreImprovementPrompt,
+    explainWcagCriterionPrompt
+  ];
+
+  for (const prompt of prompts) {
+    prompt.register(server);
+  }
+}
+```
+
+### Available Prompts
+
+| Prompt | Purpose | Arguments |
+|--------|---------|----------|
+| `full-accessibility-audit` | Comprehensive audit with all tools | `url`, `wcagLevel` |
+| `lighthouse-audit` | Score-focused analysis | `url`, `wcagLevel` |
+| `quick-accessibility-check` | Fast critical issue check | `url` |
+| `contrast-check` | Detailed contrast review | `url`, `algorithm`, `wcagLevel` |
+| `pre-deploy-check` | Deployment gate analysis | `url`, `threshold` |
+| `quick-wins-report` | High-impact, low-effort fixes | `url` |
+| `lighthouse-score-improvement` | Score improvement plan | `url`, `targetScore` |
+| `explain-wcag-criterion` | Educational WCAG deep dive | `criterion` |
+
+### Prompt Usage
+
+Users can invoke prompts naturally:
+
+```
+Use the full-accessibility-audit prompt with:
+- url: https://example.com
+- wcagLevel: AA
+```
+
+The AI assistant:
+1. Recognizes the prompt invocation
+2. Extracts arguments
+3. Calls appropriate tools (e.g., `analyze-mixed`, `analyze-with-lighthouse`)
+4. Formats results according to prompt template
+5. Returns structured output (executive summary, issues by principle, remediation plan)
+
+## Communication Protocol
+
+MCP uses **JSON-RPC 2.0 over stdio** for communication between client and server.
+
+### Lifecycle
+
+<Steps>
+  <Step title="Server Initialization">
+    When the MCP client starts, it spawns the AccessibilityHub server process using the configured command (`npx -y accessibility-hub`).
+  </Step>
+
+  <Step title="Capability Exchange">
+    Client and server exchange capability information:
+    - Available tools
+    - Available resources
+    - Available prompts
+    - Protocol version
+  </Step>
+
+  <Step title="Request/Response">
+    Client sends JSON-RPC requests over stdin:
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "analyze-with-axe",
+        "arguments": {
+          "url": "https://example.com"
+        }
+      }
+    }
+    ```
+
+    Server responds over stdout:
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": { /* tool output */ }
+    }
+    ```
+  </Step>
+
+  <Step title="Shutdown">
+    When the client exits, it sends SIGTERM/SIGINT to the server process. AccessibilityHub cleans up resources (closes browser instances) before exiting.
+  </Step>
+</Steps>
+
+### Error Handling
+
+From `src/tools/Base/index.ts`, all tools use standardized error responses:
+
+```typescript
+export function createErrorResponse(error: Error): ToolResponse {
+  return {
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          success: false,
+          error: error.message,
+          timestamp: new Date().toISOString()
+        }, null, 2)
+      }
+    ],
+    isError: true
+  };
+}
+```
+
+## Server Implementation Details
+
+### Entry Point
+
+The server is initialized in `src/server.ts:93-129`:
+
+```typescript
+const server = new McpServer({
+  name: 'AccesibilityHub',
+  version: APP_VERSION,
+  icons: [
+    {
+      src: `${REPO_RAW_URL}/assets/logo_light.svg`,
+      mimeType: 'image/svg+xml',
+      theme: 'light',
+    },
+    {
+      src: `${REPO_RAW_URL}/assets/logo_dark.svg`,
+      mimeType: 'image/svg+xml',
+      theme: 'dark',
+    },
+  ],
+});
+
+async function main(): Promise<void> {
+  registerTools();
+  registerPrompts();
+  registerResources();
+
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+```
+
+### Resource Management
+
+AccessibilityHub uses singleton adapters for browser instances to improve performance:
+
+```typescript
+// From src/tools/Axe/main.ts:14-30
+let sharedAdapter: AxeAdapter | null = null;
+
+function getAdapter(ignoreHTTPSErrors = false): AxeAdapter {
+  if (!sharedAdapter || currentIgnoreHTTPS !== ignoreHTTPSErrors) {
+    if (sharedAdapter) {
+      sharedAdapter.dispose().catch(() => {});
+    }
+    sharedAdapter = new AxeAdapter({
+      headless: true,
+      timeout: 30000,
+      ignoreHTTPSErrors,
+    });
+  }
+  return sharedAdapter;
+}
+```
+
+This ensures:
+- Browser instances are reused across multiple analyses
+- Resources are properly cleaned up on shutdown
+- Performance is optimized for sequential analyses
+
+## Benefits of MCP Architecture
+
+<CardGroup cols={2}>
+  <Card title="Standardization" icon="compass">
+    One protocol works with all MCP-compatible clients (Claude Desktop, Cursor, Windsurf, etc.)
+  </Card>
+  <Card title="Discoverability" icon="magnifying-glass">
+    Clients can discover available tools, resources, and prompts automatically
+  </Card>
+  <Card title="Type Safety" icon="shield-check">
+    Input validation via Zod schemas ensures correct tool usage
+  </Card>
+  <Card title="Composability" icon="puzzle-piece">
+    Tools can be combined (like analyze-mixed) for powerful workflows
+  </Card>
+  <Card title="Extensibility" icon="plus">
+    New tools and resources can be added without changing the protocol
+  </Card>
+  <Card title="Context Sharing" icon="share-nodes">
+    Resources provide shared context across multiple tool invocations
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Accessibility Testing Concepts" icon="book-open" href="/concepts/accessibility-testing">
+    Learn about the testing tools and methodologies
+  </Card>
+  <Card title="Enriched Context" icon="sparkles" href="/concepts/enriched-context">
+    Understand the enriched human context feature
+  </Card>
+  <Card title="Creating Tools" icon="code" href="/contributing/creating-tools">
+    Guide for creating new MCP tools
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/contributing/project-structure">
+    Detailed project structure explanation
+  </Card>
+</CardGroup>

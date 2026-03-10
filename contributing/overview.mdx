@@ -1,0 +1,452 @@
+---
+title: Contributing Overview
+description: Guide for contributing to AccessibilityHub - setup, conventions, and development workflow
+---
+
+Thank you for your interest in contributing to AccessibilityHub! This guide will help you get started with development.
+
+## Quick Links
+
+<CardGroup cols={2}>
+  <Card title="Project Structure" icon="folder-tree" href="/contributing/project-structure">
+    Detailed explanation of the codebase organization
+  </Card>
+  <Card title="Creating Tools" icon="wrench" href="/contributing/creating-tools">
+    Guide for creating new accessibility tools
+  </Card>
+  <Card title="GitHub Repository" icon="github" href="https://github.com/drzkn/A-I-ccesibility">
+    View the source code and open issues
+  </Card>
+  <Card title="Report Issues" icon="bug" href="https://github.com/drzkn/A-I-ccesibility/issues">
+    Report bugs or request features
+  </Card>
+</CardGroup>
+
+## Requirements
+
+<CardGroup cols={3}>
+  <Card title="Node.js ≥ 20" icon="node-js">
+    Check version in `.nvmrc`
+    
+    ```bash
+    node --version
+    ```
+  </Card>
+  <Card title="pnpm" icon="box">
+    Package manager (v10.26.2+)
+    
+    ```bash
+    npm install -g pnpm
+    ```
+  </Card>
+  <Card title="Chrome/Chromium" icon="chrome">
+    Automatically downloaded by Puppeteer
+  </Card>
+</CardGroup>
+
+## Getting Started
+
+<Steps>
+  <Step title="Clone and install">
+    ```bash
+    git clone https://github.com/drzkn/A-I-ccesibility.git
+    cd A-I-ccesibility
+    pnpm install
+    ```
+  </Step>
+  
+  <Step title="Build the project">
+    ```bash
+    pnpm build
+    ```
+    
+    This compiles TypeScript to the `dist/` folder using tsup.
+  </Step>
+  
+  <Step title="Run the server">
+    ```bash
+    pnpm start
+    ```
+    
+    This starts the MCP server. Use with an MCP client to test.
+  </Step>
+  
+  <Step title="Development mode">
+    ```bash
+    pnpm dev
+    ```
+    
+    Watch mode - automatically rebuilds on file changes.
+  </Step>
+</Steps>
+
+## Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `pnpm build` | Build the project with tsup |
+| `pnpm dev` | Watch mode - rebuilds on file changes |
+| `pnpm start` | Run the compiled MCP server |
+| `pnpm typecheck` | Run TypeScript type checking |
+| `pnpm clean` | Remove the dist folder |
+| `pnpm format` | Format code with Prettier |
+| `pnpm format:check` | Check code formatting |
+| `pnpm test` | Run tests once |
+| `pnpm test:watch` | Run tests in watch mode |
+| `pnpm test:coverage` | Run tests with coverage report |
+| `pnpm inspect` | Build and open MCP Inspector for debugging |
+
+## Development Workflow
+
+<Steps>
+  <Step title="Create a feature branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    Use descriptive branch names:
+    - `feature/add-wcag-3-support`
+    - `fix/contrast-calculation-bug`
+    - `docs/improve-setup-guide`
+  </Step>
+  
+  <Step title="Make your changes">
+    Follow the project conventions:
+    - Use TypeScript strict mode
+    - Follow existing code style
+    - Add tests for new functionality
+    - Update documentation
+  </Step>
+  
+  <Step title="Test your changes">
+    ```bash
+    pnpm typecheck        # Type checking
+    pnpm format:check     # Code formatting
+    pnpm test             # Run tests
+    pnpm build            # Verify build
+    ```
+  </Step>
+  
+  <Step title="Debug with MCP Inspector">
+    ```bash
+    pnpm inspect
+    ```
+    
+    This opens the MCP Inspector connected to your local server for interactive testing.
+  </Step>
+  
+  <Step title="Commit your changes">
+    ```bash
+    git add .
+    git commit -m "feat: add WCAG 3.0 APCA support"
+    ```
+    
+    Use [Conventional Commits](https://www.conventionalcommits.org/):
+    - `feat:` New feature
+    - `fix:` Bug fix
+    - `docs:` Documentation
+    - `refactor:` Code refactoring
+    - `test:` Tests
+    - `chore:` Build/tooling
+  </Step>
+  
+  <Step title="Push and create PR">
+    ```bash
+    git push origin feature/your-feature-name
+    ```
+    
+    Then create a Pull Request on GitHub with:
+    - Clear description of changes
+    - Link to related issue (if any)
+    - Screenshots/examples if applicable
+  </Step>
+</Steps>
+
+## Code Style
+
+### TypeScript
+
+<CodeGroup>
+```typescript Good Example
+// Use explicit types
+export interface AnalysisResult {
+  issueCount: number;
+  issues: Issue[];
+  summary: Summary;
+}
+
+// Use async/await
+export async function analyzeUrl(url: string): Promise<AnalysisResult> {
+  const result = await adapter.analyze(url);
+  return normalizeResult(result);
+}
+```
+
+```typescript Bad Example
+// Avoid 'any'
+export function analyzeUrl(url: any): any {
+  // ...
+}
+
+// Avoid promises without await
+export function analyzeUrl(url: string) {
+  return adapter.analyze(url).then(result => {
+    return normalizeResult(result);
+  });
+}
+```
+</CodeGroup>
+
+### Naming Conventions
+
+<AccordionGroup>
+  <Accordion title="Folders" icon="folder">
+    - Tool folders: **PascalCase** (`Axe`, `Pa11y`, `AnalyzeMixed`)
+    - Subfolders: **lowercase** (`adapters`, `normalizers`, `types`, `utils`)
+  </Accordion>
+  
+  <Accordion title="Files" icon="file">
+    - Use **kebab-case** or **toolname.category.ts** pattern
+    - Examples: `main.ts`, `index.ts`, `pa11y.adapter.ts`, `axe.types.ts`
+    - Each subfolder must have `index.ts` that re-exports
+    - JSON files: **kebab-case** (`wcag-criteria.json`)
+  </Accordion>
+  
+  <Accordion title="Variables and Functions" icon="code">
+    - Variables/functions: **camelCase** (`analyzeUrl`, `issueCount`)
+    - Constants: **UPPER_SNAKE_CASE** (`DEFAULT_TIMEOUT`, `MAX_RETRIES`)
+    - Interfaces/Types: **PascalCase** (`AnalysisResult`, `ToolConfig`)
+    - Enums: **PascalCase** for name, **PascalCase** for values
+  </Accordion>
+</AccordionGroup>
+
+### Formatting
+
+**Prettier** handles formatting automatically:
+
+```bash
+pnpm format          # Format all files
+pnpm format:check    # Check formatting
+```
+
+Prettier config:
+- 2 spaces indentation
+- Single quotes
+- Trailing commas
+- Semicolons
+
+## Testing
+
+Tests are located in `tests/`, mirroring the `src/` structure.
+
+### Running Tests
+
+```bash
+pnpm test              # Run all tests
+pnpm test:watch        # Watch mode
+pnpm test:coverage     # With coverage report
+```
+
+### Writing Tests
+
+<CodeGroup>
+```typescript Tool Test Example
+// tests/tools/Axe/axe.test.ts
+import { describe, it, expect } from 'vitest';
+import { analyzeWithAxeTool } from '../../../src/tools/Axe';
+import { createMockServer } from '../../helpers/mock-server';
+
+describe('Axe Tool', () => {
+  it('should analyze URL and return issues', async () => {
+    const server = createMockServer();
+    const result = await analyzeWithAxeTool.handler({
+      url: 'https://example.com',
+      options: { wcagLevel: 'AA' }
+    });
+    
+    expect(result.success).toBe(true);
+    expect(result.issues).toBeInstanceOf(Array);
+  });
+});
+```
+
+```typescript Normalizer Test Example
+// tests/tools/Axe/normalizers/axe.normalizer.test.ts
+import { describe, it, expect } from 'vitest';
+import { normalizeAxeResult } from '../../../../src/tools/Axe/normalizers';
+import { mockAxeResult } from '../../../fixtures/axe-fixtures';
+
+describe('Axe Normalizer', () => {
+  it('should normalize axe-core violations', () => {
+    const normalized = normalizeAxeResult(mockAxeResult);
+    
+    expect(normalized.issueCount).toBe(3);
+    expect(normalized.issues[0]).toHaveProperty('ruleId');
+    expect(normalized.issues[0]).toHaveProperty('severity');
+  });
+});
+```
+</CodeGroup>
+
+### Test Helpers
+
+| Helper | Location | Purpose |
+|--------|----------|----------|
+| `mock-server.ts` | `tests/helpers/` | Mock MCP server for tool testing |
+| `mock-prompt-server.ts` | `tests/helpers/` | Mock server for prompt testing |
+| `mock-resource-server.ts` | `tests/helpers/` | Mock server for resource testing |
+| `html-fixtures.ts` | `tests/fixtures/` | HTML fixtures for testing |
+| `axe-fixtures.ts` | `tests/fixtures/` | Mock axe-core results |
+
+## Debugging with MCP Inspector
+
+The MCP Inspector is a powerful tool for testing your changes:
+
+<Steps>
+  <Step title="Start inspector">
+    ```bash
+    pnpm inspect
+    ```
+    
+    This builds the project and opens the inspector in your browser.
+  </Step>
+  
+  <Step title="Test tools">
+    In the inspector:
+    1. Select a tool from the dropdown
+    2. Fill in the parameters (url, options, etc.)
+    3. Click "Call Tool"
+    4. View the response
+  </Step>
+  
+  <Step title="Test prompts">
+    1. Select a prompt from the dropdown
+    2. Fill in the arguments
+    3. Click "Get Prompt"
+    4. View the generated prompt text
+  </Step>
+  
+  <Step title="Test resources">
+    1. Enter a resource URI (e.g., `wcag://criteria/1.1.1`)
+    2. Click "Read Resource"
+    3. View the resource data
+  </Step>
+</Steps>
+
+<Tip>
+  The MCP Inspector automatically reloads when you run `pnpm build`, making it easy to iterate on changes.
+</Tip>
+
+## Pull Request Guidelines
+
+### Before Submitting
+
+<Steps>
+  <Step title="Run all checks">
+    ```bash
+    pnpm format:check     # Verify formatting
+    pnpm typecheck        # Check types
+    pnpm test             # Run tests
+    pnpm build            # Verify build
+    ```
+  </Step>
+  
+  <Step title="Update documentation">
+    If adding new features:
+    - Update relevant docs in `docs/`
+    - Add JSDoc comments to public APIs
+    - Update CHANGELOG.md if applicable
+  </Step>
+  
+  <Step title="Add tests">
+    - Add tests for new functionality
+    - Ensure coverage doesn't decrease
+    - Test edge cases and error conditions
+  </Step>
+</Steps>
+
+### PR Description Template
+
+```markdown
+## Description
+
+Brief description of changes
+
+## Type of Change
+
+- [ ] Bug fix (non-breaking change which fixes an issue)
+- [ ] New feature (non-breaking change which adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
+
+## Testing
+
+Describe how you tested your changes:
+- [ ] Unit tests pass
+- [ ] Manual testing with MCP Inspector
+- [ ] Tested with Claude Desktop/Cursor/etc.
+
+## Checklist
+
+- [ ] My code follows the project's style guidelines
+- [ ] I have performed a self-review of my code
+- [ ] I have commented my code, particularly in hard-to-understand areas
+- [ ] I have made corresponding changes to the documentation
+- [ ] My changes generate no new warnings
+- [ ] I have added tests that prove my fix is effective or that my feature works
+- [ ] New and existing unit tests pass locally with my changes
+
+## Related Issues
+
+Fixes #(issue number)
+```
+
+### Review Process
+
+1. **Automated checks** run on PR creation (build, tests, linting)
+2. **Code review** by maintainers
+3. **Testing** by maintainers with MCP Inspector
+4. **Merge** once approved and checks pass
+
+## Project Structure
+
+For detailed information about the codebase organization, see:
+
+<Card title="Project Structure" icon="folder-tree" href="/contributing/project-structure">
+  Comprehensive guide to the project's architecture and organization
+</Card>
+
+## Creating New Tools
+
+For step-by-step instructions on creating new accessibility tools:
+
+<Card title="Creating Tools" icon="wrench" href="/contributing/creating-tools">
+  Guide for creating new tools following the project conventions
+</Card>
+
+## Questions?
+
+If you have questions or need help:
+
+<CardGroup cols={2}>
+  <Card title="Open an Issue" icon="github" href="https://github.com/drzkn/A-I-ccesibility/issues">
+    Ask questions or report problems
+  </Card>
+  <Card title="Discussions" icon="comments" href="https://github.com/drzkn/A-I-ccesibility/discussions">
+    Join the community discussion
+  </Card>
+</CardGroup>
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). By participating, you are expected to uphold this code.
+
+**Key principles:**
+- Be respectful and inclusive
+- Welcome newcomers
+- Accept constructive criticism gracefully
+- Focus on what is best for the community
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://opensource.org/licenses/MIT).

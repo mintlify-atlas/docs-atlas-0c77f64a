@@ -1,0 +1,412 @@
+---
+title: analyze-with-pa11y
+description: Accessibility testing using Pa11y and HTML CodeSniffer for WCAG 2.1 and Section 508 compliance
+---
+
+Analyzes web pages or raw HTML for accessibility issues using [Pa11y](https://pa11y.org/), powered by HTML CodeSniffer. Supports multiple WCAG standards and provides detailed violation reports with enriched human context.
+
+## Best For
+
+<Check>WCAG 2.1 AA or AAA level validation</Check>
+<Check>Standards-based testing (Section 508, WCAG2A, WCAG2AA, WCAG2AAA)</Check>
+<Check>HTML CodeSniffer-based analysis</Check>
+<Check>Catching issues that axe-core might miss</Check>
+
+## Parameters
+
+<ParamField path="url" type="string" required>
+  URL of the page to analyze
+  
+  <Note>Either `url` or `html` is required, but not both.</Note>
+</ParamField>
+
+<ParamField path="html" type="string">
+  Raw HTML content to analyze (alternative to URL)
+  
+  Useful for analyzing HTML snippets or templates before deployment.
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configuration options for the analysis
+  
+  <Expandable title="properties">
+    <ParamField path="standard" type="string" default="WCAG21AA">
+      Standard to test against:
+      - `"WCAG2A"` - WCAG 2.0 Level A
+      - `"WCAG2AA"` - WCAG 2.0 Level AA
+      - `"WCAG2AAA"` - WCAG 2.0 Level AAA
+      - `"WCAG21A"` - WCAG 2.1 Level A
+      - `"WCAG21AA"` - WCAG 2.1 Level AA (default)
+      - `"WCAG21AAA"` - WCAG 2.1 Level AAA
+      - `"Section508"` - Section 508 compliance
+    </ParamField>
+    
+    <ParamField path="includeWarnings" type="boolean" default={true}>
+      Include warning-level issues that may need attention
+    </ParamField>
+    
+    <ParamField path="includeNotices" type="boolean" default={false}>
+      Include notice-level issues (informational)
+    </ParamField>
+    
+    <ParamField path="rootElement" type="string">
+      CSS selector for root element to test (tests entire page by default)
+    </ParamField>
+    
+    <ParamField path="hideElements" type="string">
+      CSS selector for elements to hide during analysis
+    </ParamField>
+    
+    <ParamField path="browser" type="object">
+      Browser behavior options
+      
+      <Expandable title="properties">
+        <ParamField path="waitForSelector" type="string">
+          CSS selector to wait for before analysis (useful for SPAs)
+        </ParamField>
+        
+        <ParamField path="waitForTimeout" type="number">
+          Milliseconds to wait before analysis (max 60,000ms)
+        </ParamField>
+        
+        <ParamField path="viewport" type="object">
+          Viewport dimensions
+          
+          <Expandable title="properties">
+            <ParamField path="width" type="number" default="1280">
+              Viewport width in pixels
+            </ParamField>
+            <ParamField path="height" type="number" default="720">
+              Viewport height in pixels
+            </ParamField>
+          </Expandable>
+        </ParamField>
+        
+        <ParamField path="ignoreHTTPSErrors" type="boolean" default={false}>
+          Ignore HTTPS certificate errors (for local dev servers)
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean" required>
+  Whether the analysis completed successfully
+</ResponseField>
+
+<ResponseField name="target" type="string" required>
+  The analyzed URL or `"[html content]"`
+</ResponseField>
+
+<ResponseField name="issueCount" type="number" required>
+  Total number of issues found
+</ResponseField>
+
+<ResponseField name="issues" type="array" required>
+  List of accessibility issues
+  
+  <Expandable title="Issue Object">
+    <ResponseField name="id" type="string">
+      Unique issue identifier
+    </ResponseField>
+    
+    <ResponseField name="ruleId" type="string">
+      Pa11y/HTML CodeSniffer rule identifier
+    </ResponseField>
+    
+    <ResponseField name="tool" type="string">
+      Always `"pa11y"`
+    </ResponseField>
+    
+    <ResponseField name="severity" type="string">
+      Issue severity: `"critical"`, `"serious"`, `"moderate"`, or `"minor"`
+    </ResponseField>
+    
+    <ResponseField name="wcag" type="object">
+      WCAG criterion details
+      
+      <Expandable title="properties">
+        <ResponseField name="criterion" type="string">
+          WCAG criterion number (e.g., `"1.1.1"`, `"2.4.7"`)
+        </ResponseField>
+        <ResponseField name="level" type="string">
+          WCAG level: `"A"`, `"AA"`, or `"AAA"`
+        </ResponseField>
+        <ResponseField name="principle" type="string">
+          POUR principle: `"perceivable"`, `"operable"`, `"understandable"`, or `"robust"`
+        </ResponseField>
+        <ResponseField name="version" type="string">
+          WCAG version (e.g., `"2.1"`)
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="location" type="object">
+      Element location information
+      
+      <Expandable title="properties">
+        <ResponseField name="selector" type="string">
+          Full CSS path to the element
+        </ResponseField>
+        <ResponseField name="snippet" type="string">
+          HTML snippet of the element
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="message" type="string">
+      Human-readable issue description from Pa11y
+    </ResponseField>
+    
+    <ResponseField name="humanContext" type="string">
+      Enriched context explaining real-world impact with WCAG criterion details
+    </ResponseField>
+    
+    <ResponseField name="affectedUsers" type="array">
+      User groups affected (e.g., `"screen-reader"`, `"low-vision"`, `"cognitive"`)
+    </ResponseField>
+    
+    <ResponseField name="priority" type="string">
+      Fix priority: `"critical"`, `"high"`, `"medium"`, or `"low"`
+    </ResponseField>
+    
+    <ResponseField name="remediationEffort" type="string">
+      Estimated effort: `"low"`, `"medium"`, or `"high"`
+    </ResponseField>
+    
+    <ResponseField name="confidence" type="number">
+      Confidence score (0-1)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="summary" type="object" required>
+  Aggregated statistics
+  
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total number of issues
+    </ResponseField>
+    
+    <ResponseField name="bySeverity" type="object">
+      Issue counts by severity level
+      
+      ```json
+      {
+        "critical": 0,
+        "serious": 2,
+        "moderate": 1,
+        "minor": 0
+      }
+      ```
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="metadata" type="object">
+  Tool version and page metadata
+  
+  <Expandable title="properties">
+    <ResponseField name="toolVersion" type="string">
+      Pa11y version used for analysis
+    </ResponseField>
+    <ResponseField name="pageTitle" type="string">
+      Title of the analyzed page
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Analysis duration in milliseconds
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```text Natural Language
+Analyze https://example.com with Pa11y
+```
+
+```json JSON Input
+{
+  "url": "https://example.com"
+}
+```
+
+```json With Warnings
+{
+  "url": "https://example.com",
+  "options": {
+    "standard": "WCAG21AA",
+    "includeWarnings": true,
+    "includeNotices": false
+  }
+}
+```
+
+```json Errors Only
+{
+  "url": "https://example.com",
+  "options": {
+    "standard": "WCAG21AA",
+    "includeWarnings": false,
+    "includeNotices": false
+  }
+}
+```
+
+```json WCAG AAA Level
+{
+  "url": "https://example.com",
+  "options": {
+    "standard": "WCAG21AAA",
+    "includeWarnings": true
+  }
+}
+```
+
+```json Section 508 Compliance
+{
+  "url": "https://government-site.gov",
+  "options": {
+    "standard": "Section508"
+  }
+}
+```
+
+```json Raw HTML Analysis
+{
+  "html": "<html><body><img src='photo.jpg'><a href='#'>Link</a></body></html>",
+  "options": {
+    "standard": "WCAG21AA"
+  }
+}
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "success": true,
+  "target": "https://example.com",
+  "issueCount": 3,
+  "issues": [
+    {
+      "id": "pa11y:WCAG2AA.Principle1.Guideline1_1.1_1_1.H37:8f3a2b",
+      "ruleId": "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37",
+      "tool": "pa11y",
+      "severity": "serious",
+      "wcag": {
+        "criterion": "1.1.1",
+        "level": "AA",
+        "principle": "perceivable",
+        "version": "2.1"
+      },
+      "location": {
+        "selector": "html > body > img:nth-child(3)",
+        "snippet": "<img src=\"banner.jpg\">"
+      },
+      "message": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+      "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**\n\nAll non-text content must have a text alternative that serves the equivalent purpose.",
+      "affectedUsers": ["screen-reader", "low-vision"],
+      "priority": "critical",
+      "remediationEffort": "low",
+      "confidence": 1
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "bySeverity": {
+      "critical": 0,
+      "serious": 2,
+      "moderate": 1,
+      "minor": 0
+    }
+  },
+  "metadata": {
+    "toolVersion": "9.0.1",
+    "pageTitle": "Example Domain"
+  },
+  "duration": 1890
+}
+```
+
+## Use Cases
+
+### Section 508 Compliance (Government Sites)
+
+```text
+Check https://government-site.gov for Section 508 compliance using Pa11y
+```
+
+Government websites must comply with Section 508 standards.
+
+### WCAG AAA Validation
+
+```text
+Analyze https://example.com with Pa11y at WCAG 2.1 AAA level
+```
+
+Validate against the highest WCAG conformance level.
+
+### Cross-validation with axe-core
+
+```text
+Analyze https://example.com with both axe-core and Pa11y to compare results
+```
+
+Use both tools to catch more issues and reduce false positives.
+
+### Hide Third-party Widgets
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "hideElements": ".third-party-chat, #ads-container"
+  }
+}
+```
+
+Exclude third-party content you don't control from analysis.
+
+<Tip>
+  Pa11y uses full CSS paths in selectors (e.g., `html > body > div > img`), which are more precise than axe-core's compact selectors but can be verbose.
+</Tip>
+
+## Differences from axe-core
+
+| Feature | axe-core | Pa11y |
+|---------|----------|-------|
+| **Engine** | Deque axe-core | HTML CodeSniffer |
+| **Selector format** | Compact CSS | Full CSS path |
+| **False positives** | Few | Moderate |
+| **Speed** | ~2-3s | ~2s |
+| **Standards** | WCAG 2.0/2.1 | WCAG 2.0/2.1, Section 508 |
+| **Section 508** | ✗ | ✓ |
+
+<Warning>
+  Pa11y may report more false positives than axe-core. Always manually verify issues, especially warnings and notices.
+</Warning>
+
+## Related Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass" href="/tools/analyze-with-axe">
+    Alternative engine with low false positive rate
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Run Pa11y and axe-core together for maximum coverage
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+    Get an accessibility score with Lighthouse
+  </Card>
+  <Card title="Quick Accessibility Check" icon="bolt" href="/prompts/quick-accessibility-check">
+    Fast sanity check workflow
+  </Card>
+</CardGroup>

@@ -1,0 +1,735 @@
+---
+title: MCP Client Setup
+description: Detailed setup instructions and troubleshooting for Claude Desktop, Cursor, Windsurf, and Claude Code CLI
+---
+
+This guide provides comprehensive setup instructions for all supported MCP clients, including troubleshooting tips and advanced configuration options.
+
+<Note>
+  **Quick start?** See the [Installation Guide](/installation) for basic setup. This guide covers detailed configuration and troubleshooting.
+</Note>
+
+## Prerequisites
+
+Before setting up any MCP client:
+
+<Steps>
+  <Step title="Verify Node.js version">
+    ```bash
+    node --version
+    ```
+    
+    Required: **Node.js ≥ 20**
+    
+    If you need to update: [Download Node.js](https://nodejs.org)
+  </Step>
+  
+  <Step title="Test npx access">
+    ```bash
+    npx --version
+    ```
+    
+    Should return npm version (npx is bundled with npm)
+  </Step>
+  
+  <Step title="Verify accessibility-hub package">
+    ```bash
+    npx -y accessibility-hub --version
+    ```
+    
+    This downloads and tests the package
+  </Step>
+</Steps>
+
+<Warning>
+  Chrome/Chromium is required for browser-based analysis. Puppeteer will download it automatically on first run (~170MB).
+</Warning>
+
+---
+
+## Claude Desktop
+
+### Configuration
+
+<Steps>
+  <Step title="Locate config file">
+    Find your configuration file:
+    
+    <Tabs>
+      <Tab title="macOS">
+        ```bash
+        ~/Library/Application Support/Claude/claude_desktop_config.json
+        ```
+        
+        Open with:
+        ```bash
+        open -a TextEdit ~/Library/Application\ Support/Claude/claude_desktop_config.json
+        ```
+      </Tab>
+      
+      <Tab title="Windows">
+        ```powershell
+        %APPDATA%\Claude\claude_desktop_config.json
+        ```
+        
+        Open with:
+        ```powershell
+        notepad %APPDATA%\Claude\claude_desktop_config.json
+        ```
+      </Tab>
+      
+      <Tab title="Linux">
+        ```bash
+        ~/.config/Claude/claude_desktop_config.json
+        ```
+        
+        Open with:
+        ```bash
+        nano ~/.config/Claude/claude_desktop_config.json
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  
+  <Step title="Add configuration">
+    **If file is empty or doesn't exist:**
+    
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+    
+    **If you already have other servers:**
+    
+    ```json
+    {
+      "mcpServers": {
+        "other-server": {
+          "command": "node",
+          "args": ["/path/to/other-server.js"]
+        },
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Restart Claude Desktop">
+    **Important:** Completely quit and restart Claude Desktop
+    
+    - **macOS**: Cmd+Q, then reopen
+    - **Windows**: Right-click system tray icon → Quit, then reopen
+    - **Linux**: Close all windows, then reopen
+    
+    <Tip>
+      Use "Quit" not just closing the window. The app must fully restart.
+    </Tip>
+  </Step>
+  
+  <Step title="Verify setup">
+    In Claude Desktop, type:
+    
+    ```
+    What tools do you have available?
+    ```
+    
+    You should see:
+    - analyze-with-axe
+    - analyze-with-pa11y
+    - analyze-with-lighthouse
+    - analyze-contrast
+    - analyze-mixed
+  </Step>
+</Steps>
+
+### Optional: Environment Variables
+
+Configure logging and behavior:
+
+```json
+{
+  "mcpServers": {
+    "accessibility-hub": {
+      "command": "npx",
+      "args": ["-y", "accessibility-hub"],
+      "env": {
+        "LOG_LEVEL": "debug",
+        "PUPPETEER_EXECUTABLE_PATH": "/path/to/chrome"
+      }
+    }
+  }
+}
+```
+
+**Available environment variables:**
+
+| Variable | Values | Description |
+|----------|--------|-------------|
+| `LOG_LEVEL` | `error`, `warn`, `info`, `debug` | Logging verbosity |
+| `PUPPETEER_EXECUTABLE_PATH` | Path to Chrome | Use specific Chrome binary |
+| `PUPPETEER_SKIP_DOWNLOAD` | `true` | Skip Chromium download (use system Chrome) |
+
+### Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Server not appearing in Claude" icon="circle-xmark">
+    **Symptoms:** No accessibility tools available
+    
+    **Solutions:**
+    1. Verify JSON syntax (use [JSONLint](https://jsonlint.com))
+    2. Check file location is correct for your OS
+    3. Ensure you fully quit and restarted Claude (not just closed window)
+    4. Check Claude logs:
+       - macOS: `~/Library/Logs/Claude/`
+       - Windows: `%APPDATA%\Claude\logs\`
+       - Linux: `~/.config/Claude/logs/`
+  </Accordion>
+  
+  <Accordion title="Server fails to start" icon="triangle-exclamation">
+    **Symptoms:** Error message about server startup
+    
+    **Solutions:**
+    1. Verify Node.js version: `node --version` (≥ 20)
+    2. Test npx directly: `npx -y accessibility-hub --version`
+    3. Check permissions on config file
+    4. Try absolute path instead of npx:
+       ```json
+       {
+         "command": "node",
+         "args": ["/absolute/path/to/node_modules/.bin/accessibility-hub"]
+       }
+       ```
+  </Accordion>
+  
+  <Accordion title="Puppeteer/Chrome issues" icon="browser">
+    **Symptoms:** Errors about Chrome or Puppeteer
+    
+    **Solutions:**
+    1. Let Puppeteer download Chrome automatically (first run takes time)
+    2. Or install Chrome system-wide and use:
+       ```json
+       {
+         "env": {
+           "PUPPETEER_SKIP_DOWNLOAD": "true",
+           "PUPPETEER_EXECUTABLE_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+         }
+       }
+       ```
+    3. Common Chrome paths:
+       - macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+       - Windows: `C:\Program Files\Google\Chrome\Application\chrome.exe`
+       - Linux: `/usr/bin/google-chrome`
+  </Accordion>
+  
+  <Accordion title="Permission errors" icon="lock">
+    **Symptoms:** EACCES or permission denied errors
+    
+    **Solutions:**
+    1. Run without sudo (npm global installs should not require sudo)
+    2. Configure npm to use user directory:
+       ```bash
+       mkdir ~/.npm-global
+       npm config set prefix '~/.npm-global'
+       echo 'export PATH=~/.npm-global/bin:$PATH' >> ~/.profile
+       source ~/.profile
+       ```
+    3. Use npx (recommended) which doesn't require global install
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Cursor
+
+### One-Click Install (Recommended)
+
+Click to automatically install:
+
+<a href="https://cursor.com/en/install-mcp?name=accessibility-hub&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFjY2Vzc2liaWxpdHktaHViIl19" target="_blank">
+  <img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="32" />
+</a>
+
+After clicking, restart Cursor.
+
+### Manual Install
+
+<Steps>
+  <Step title="Decide: Project or Global">
+    **Project-level** (recommended for team collaboration):
+    - Config file: `.cursor/mcp.json` in your project root
+    - Only active in this project
+    - Can be committed to git
+    
+    **Global** (personal use across all projects):
+    - Config file location varies by OS
+    - Active in all Cursor windows
+    - Check Cursor settings for location
+  </Step>
+  
+  <Step title="Create/edit config file">
+    **Project-level:**
+    
+    ```bash
+    mkdir -p .cursor
+    touch .cursor/mcp.json
+    ```
+    
+    **Add configuration:**
+    
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Restart Cursor">
+    Completely restart Cursor (Cmd+Q / Alt+F4, then reopen)
+  </Step>
+  
+  <Step title="Verify setup">
+    Open Cursor's command palette and ask:
+    
+    ```
+    What MCP tools are available?
+    ```
+  </Step>
+</Steps>
+
+### Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Which config file is being used?" icon="file">
+    Cursor checks configs in this order:
+    1. Project-level: `.cursor/mcp.json`
+    2. Global config (OS-specific)
+    
+    To check which is active:
+    - Open Cursor settings
+    - Search for "MCP"
+    - View active configuration path
+  </Accordion>
+  
+  <Accordion title="Project config not working" icon="folder">
+    **Solutions:**
+    1. Ensure `.cursor/mcp.json` is in project root (not nested)
+    2. Check JSON syntax
+    3. Restart Cursor from project root directory
+    4. Try global config as alternative
+  </Accordion>
+  
+  <Accordion title="Team collaboration setup" icon="users">
+    For team projects, commit `.cursor/mcp.json`:
+    
+    ```bash
+    # .gitignore
+    # Don't ignore .cursor/mcp.json so team can use it
+    !.cursor/mcp.json
+    ```
+    
+    Team members need:
+    1. Node.js ≥ 20 installed
+    2. Pull the repo with `.cursor/mcp.json`
+    3. Restart Cursor
+    
+    No manual configuration needed!
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Windsurf
+
+### Configuration
+
+<Steps>
+  <Step title="Locate config file">
+    Windsurf config location:
+    
+    ```bash
+    ~/.codeium/windsurf/mcp_config.json
+    ```
+    
+    Create directory if it doesn't exist:
+    
+    ```bash
+    mkdir -p ~/.codeium/windsurf
+    touch ~/.codeium/windsurf/mcp_config.json
+    ```
+  </Step>
+  
+  <Step title="Add configuration">
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "npx",
+          "args": ["-y", "accessibility-hub"]
+        }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Restart Windsurf">
+    Completely quit and restart Windsurf
+  </Step>
+  
+  <Step title="Verify setup">
+    In Windsurf, ask:
+    
+    ```
+    List available MCP tools
+    ```
+  </Step>
+</Steps>
+
+### Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Config file not found" icon="magnifying-glass">
+    **Solutions:**
+    1. Create directory structure:
+       ```bash
+       mkdir -p ~/.codeium/windsurf
+       ```
+    2. Verify path (may vary by Windsurf version)
+    3. Check Windsurf documentation for config location
+  </Accordion>
+  
+  <Accordion title="Windsurf-specific issues" icon="wind">
+    Windsurf is built on VSCode but uses Codeium config locations.
+    
+    If issues persist:
+    1. Check Windsurf version (may need update)
+    2. Verify MCP support is enabled in settings
+    3. Check Windsurf logs for errors
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Claude Code CLI
+
+### Installation
+
+Install Claude CLI if not already installed:
+
+```bash
+# Install Claude CLI
+npm install -g @anthropic-ai/claude-cli
+
+# Verify installation
+claude --version
+```
+
+### Configuration
+
+<Steps>
+  <Step title="Add MCP server">
+    ```bash
+    claude mcp add accessibility-hub -- npx -y accessibility-hub
+    ```
+    
+    The `--` separates Claude CLI args from the server command
+  </Step>
+  
+  <Step title="Verify setup">
+    List configured servers:
+    
+    ```bash
+    claude mcp list
+    ```
+    
+    You should see:
+    ```
+    accessibility-hub: npx -y accessibility-hub
+    ```
+  </Step>
+  
+  <Step title="Test usage">
+    ```bash
+    claude "Analyze the accessibility of https://example.com"
+    ```
+  </Step>
+</Steps>
+
+### Advanced Usage
+
+<Accordion title="Pipe content to Claude">
+  Analyze HTML from stdin:
+  
+  ```bash
+  curl https://example.com | claude "Check this HTML for accessibility issues"
+  ```
+</Accordion>
+
+<Accordion title="Use in scripts">
+  ```bash
+  #!/bin/bash
+  
+  # Analyze multiple URLs
+  urls=(
+    "https://example.com/page1"
+    "https://example.com/page2"
+    "https://example.com/page3"
+  )
+  
+  for url in "${urls[@]}"; do
+    echo "Analyzing $url..."
+    claude "Analyze $url and show only critical issues" > "report-$(basename $url).txt"
+  done
+  ```
+</Accordion>
+
+### Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Command not found: claude" icon="terminal">
+    **Solutions:**
+    1. Install Claude CLI:
+       ```bash
+       npm install -g @anthropic-ai/claude-cli
+       ```
+    2. Verify npm global bin is in PATH:
+       ```bash
+       echo $PATH | grep npm
+       ```
+    3. Use full path:
+       ```bash
+       $(npm bin -g)/claude mcp add accessibility-hub -- npx -y accessibility-hub
+       ```
+  </Accordion>
+  
+  <Accordion title="Server not starting" icon="server">
+    **Solutions:**
+    1. Test server directly:
+       ```bash
+       npx -y accessibility-hub --version
+       ```
+    2. Remove and re-add:
+       ```bash
+       claude mcp remove accessibility-hub
+       claude mcp add accessibility-hub -- npx -y accessibility-hub
+       ```
+    3. Check Claude CLI logs:
+       ```bash
+       claude mcp logs accessibility-hub
+       ```
+  </Accordion>
+  
+  <Accordion title="Authentication issues" icon="key">
+    Ensure Claude CLI is authenticated:
+    
+    ```bash
+    claude auth login
+    ```
+    
+    Follow prompts to authenticate with your Anthropic account
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Local Development Setup
+
+For contributing or testing local changes:
+
+<Steps>
+  <Step title="Clone and build">
+    ```bash
+    git clone https://github.com/drzkn/A-I-ccesibility.git
+    cd A-I-ccesibility
+    pnpm install
+    pnpm build
+    ```
+  </Step>
+  
+  <Step title="Point MCP client to local build">
+    Update your MCP client config:
+    
+    ```json
+    {
+      "mcpServers": {
+        "accessibility-hub": {
+          "command": "node",
+          "args": ["/absolute/path/to/A-I-ccesibility/dist/server.js"]
+        }
+      }
+    }
+    ```
+    
+    <Warning>
+      Use **absolute path**, not relative path or ~
+    </Warning>
+  </Step>
+  
+  <Step title="Development with watch mode">
+    In the project directory:
+    
+    ```bash
+    pnpm dev
+    ```
+    
+    This rebuilds on file changes. Restart your MCP client to pick up changes.
+  </Step>
+  
+  <Step title="Debug with MCP Inspector">
+    ```bash
+    pnpm inspect
+    ```
+    
+    Opens MCP Inspector for interactive debugging
+  </Step>
+</Steps>
+
+---
+
+## Proxy and Firewall Configuration
+
+### HTTP Proxy
+
+If behind a corporate proxy:
+
+```json
+{
+  "mcpServers": {
+    "accessibility-hub": {
+      "command": "npx",
+      "args": ["-y", "accessibility-hub"],
+      "env": {
+        "HTTP_PROXY": "http://proxy.company.com:8080",
+        "HTTPS_PROXY": "http://proxy.company.com:8080",
+        "NO_PROXY": "localhost,127.0.0.1"
+      }
+    }
+  }
+}
+```
+
+### Self-Signed Certificates
+
+For internal sites with self-signed certs:
+
+```json
+{
+  "options": {
+    "browser": {
+      "ignoreHTTPSErrors": true
+    }
+  }
+}
+```
+
+<Warning>
+  Only use `ignoreHTTPSErrors: true` for internal testing, never for public sites.
+</Warning>
+
+---
+
+## Verifying Installation
+
+### Test Commands
+
+After setup, verify with these test prompts:
+
+<Tabs>
+  <Tab title="List Tools">
+    ```
+    What accessibility testing tools do you have?
+    ```
+    
+    Expected: List of 5 tools (analyze-with-axe, analyze-with-pa11y, etc.)
+  </Tab>
+  
+  <Tab title="List Prompts">
+    ```
+    What accessibility prompts are available?
+    ```
+    
+    Expected: List of 8 prompts (full-accessibility-audit, etc.)
+  </Tab>
+  
+  <Tab title="Test Analysis">
+    ```
+    Analyze the accessibility of https://example.com
+    ```
+    
+    Expected: Analysis results with issues found
+  </Tab>
+  
+  <Tab title="Test Contrast">
+    ```
+    Check the color contrast of https://example.com
+    ```
+    
+    Expected: Contrast analysis with ratios
+  </Tab>
+</Tabs>
+
+### Common Issues Checklist
+
+If tools aren't working:
+
+- [ ] Node.js version ≥ 20
+- [ ] Config file JSON is valid
+- [ ] Config file is in correct location
+- [ ] MCP client fully restarted (quit and reopened)
+- [ ] npx works: `npx -y accessibility-hub --version`
+- [ ] Firewall allows outbound HTTPS
+- [ ] Chrome/Chromium download completed (first run)
+
+---
+
+## Multi-Client Setup
+
+Using multiple MCP clients? You can configure all of them:
+
+```bash
+# Claude Desktop
+code ~/Library/Application\ Support/Claude/claude_desktop_config.json
+
+# Cursor (project)
+mkdir -p .cursor && code .cursor/mcp.json
+
+# Windsurf
+code ~/.codeium/windsurf/mcp_config.json
+
+# Claude CLI
+claude mcp add accessibility-hub -- npx -y accessibility-hub
+```
+
+All use the same configuration format, so you can copy/paste.
+
+---
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Try your first accessibility analysis
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Learn common testing workflows
+  </Card>
+  <Card title="Effective Prompts" icon="message" href="/guides/effective-prompts">
+    Write better accessibility prompts
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/contributing/overview#debugging-with-mcp-inspector">
+    Advanced debugging techniques
+  </Card>
+</CardGroup>

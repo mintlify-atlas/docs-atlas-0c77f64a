@@ -1,0 +1,646 @@
+---
+title: Interpreting Results
+description: How to understand, prioritize, and act on accessibility analysis findings
+---
+
+Accessibility analysis tools return comprehensive data about issues found on your site. This guide helps you understand the results and turn them into actionable tasks.
+
+## Key Fields in Issues
+
+Every issue returned by the tools includes structured fields:
+
+<CodeGroup>
+```json Example Issue
+{
+  "ruleId": "image-alt",
+  "severity": "serious",
+  "wcag": {
+    "criterion": "1.1.1",
+    "level": "A",
+    "principle": "perceivable"
+  },
+  "priority": "critical",
+  "remediationEffort": "low",
+  "affectedUsers": ["screen-reader", "low-vision"],
+  "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**\n\nAll non-text content must have a text alternative...",
+  "suggestedActions": [
+    "Add descriptive alt attribute to images",
+    "Use aria-label for decorative icons with function"
+  ]
+}
+```
+
+```typescript Field Types
+interface Issue {
+  ruleId: string;              // Tool-specific rule identifier
+  severity: Severity;          // critical | serious | moderate | minor
+  wcag: {
+    criterion: string;         // e.g., "1.1.1"
+    level: "A" | "AA" | "AAA";
+    principle: string;         // perceivable | operable | understandable | robust
+  };
+  priority: Priority;          // critical | high | medium | low
+  remediationEffort: Effort;   // low | medium | high
+  affectedUsers: UserGroup[];  // screen-reader | keyboard-only | etc.
+  humanContext: string;        // Markdown explanation
+  suggestedActions: string[];  // Step-by-step fixes
+}
+```
+</CodeGroup>
+
+### Field Descriptions
+
+<AccordionGroup>
+  <Accordion title="ruleId" icon="fingerprint">
+    **Unique identifier for the accessibility rule**
+    
+    - axe-core: `image-alt`, `color-contrast`, `aria-valid-attr`
+    - Pa11y: `WCAG2AA.Principle1.Guideline1_1.1_1_1.H37`
+    - Lighthouse: `image-alt`, `color-contrast`, `button-name`
+    
+    Use this to:
+    - Group similar issues across the site
+    - Exclude specific rules if needed
+    - Look up detailed rule documentation
+  </Accordion>
+  
+  <Accordion title="severity" icon="triangle-exclamation">
+    **Issue severity from the tool's perspective**
+    
+    - **critical**: Blocks users entirely from functionality
+    - **serious**: Significantly hinders users, major barriers
+    - **moderate**: Some difficulty, workarounds exist
+    - **minor**: Annoyance but doesn't prevent access
+    
+    Note: Severity is tool-specific. Use `priority` for business decisions.
+  </Accordion>
+  
+  <Accordion title="wcag" icon="book">
+    **WCAG success criterion mapping**
+    
+    - `criterion`: Specific WCAG guideline (1.1.1, 2.4.4, etc.)
+    - `level`: Conformance level (A, AA, AAA)
+    - `principle`: One of 4 WCAG principles
+    
+    Use this to:
+    - Understand which WCAG requirement is violated
+    - Group issues by principle or level
+    - Link to official WCAG documentation
+  </Accordion>
+  
+  <Accordion title="priority" icon="flag">
+    **Business-oriented priority** (enriched by AccessibilityHub)
+    
+    Based on user impact and WCAG level:
+    - **critical**: Blocks essential tasks, Level A violations
+    - **high**: Significant barriers, Level AA violations
+    - **medium**: Moderate impact, some workarounds
+    - **low**: Minor issues, Level AAA or edge cases
+    
+    Use this for sprint planning and deployment decisions.
+  </Accordion>
+  
+  <Accordion title="remediationEffort" icon="clock">
+    **Estimated time to fix** (enriched by AccessibilityHub)
+    
+    - **low**: < 30 minutes per issue
+    - **medium**: 1-4 hours per issue
+    - **high**: Days or sprints
+    
+    Based on typical fixes for this issue type. Actual time may vary by codebase.
+  </Accordion>
+  
+  <Accordion title="affectedUsers" icon="users">
+    **User groups impacted** (enriched by AccessibilityHub)
+    
+    - `screen-reader`: JAWS, NVDA, VoiceOver users
+    - `keyboard-only`: Users who can't use a mouse
+    - `low-vision`: Screen magnifier users
+    - `color-blind`: Color vision deficiencies
+    - `cognitive`: Learning/memory disabilities
+    - `motor-impaired`: Limited dexterity
+    
+    Use this to prioritize based on your user base.
+  </Accordion>
+  
+  <Accordion title="humanContext" icon="message">
+    **Human-readable explanation** (enriched by AccessibilityHub)
+    
+    Includes:
+    - WCAG criterion name and explanation
+    - Real-world impact example
+    - Why it matters for accessibility
+    
+    Use this for understanding and team education.
+  </Accordion>
+  
+  <Accordion title="suggestedActions" icon="list-check">
+    **Actionable fix steps** (enriched by AccessibilityHub)
+    
+    Concrete steps with code examples:
+    - What to change
+    - How to change it
+    - Code snippets when applicable
+    
+    Use this for implementation guidance.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## How to Prioritize
+
+### Prioritization Matrix
+
+The most effective way to prioritize is by combining priority and effort:
+
+<table>
+  <thead>
+    <tr>
+      <th>Priority</th>
+      <th>Low Effort</th>
+      <th>Medium Effort</th>
+      <th>High Effort</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Critical</strong></td>
+      <td>🔥 <strong>Fix TODAY</strong><br/>Drop everything</td>
+      <td>📅 <strong>This Sprint</strong><br/>High priority</td>
+      <td>📅 <strong>Plan Sprint</strong><br/>Needs estimation</td>
+    </tr>
+    <tr>
+      <td><strong>High</strong></td>
+      <td>✅ <strong>Quick Wins</strong><br/>Do soon</td>
+      <td>📅 <strong>This Sprint</strong><br/>Medium priority</td>
+      <td>📅 <strong>Next Sprint</strong><br/>Needs planning</td>
+    </tr>
+    <tr>
+      <td><strong>Medium</strong></td>
+      <td>📝 <strong>Easy Fix</strong><br/>When available</td>
+      <td>📝 <strong>Backlog</strong><br/>Plan eventually</td>
+      <td>📝 <strong>Backlog</strong><br/>Evaluate vs impact</td>
+    </tr>
+    <tr>
+      <td><strong>Low</strong></td>
+      <td>📝 <strong>Nice to Have</strong><br/>Low priority</td>
+      <td>📝 <strong>Backlog</strong><br/>Consider deferring</td>
+      <td>❌ <strong>Defer</strong><br/>Not worth effort</td>
+    </tr>
+  </tbody>
+</table>
+
+### Triage Example
+
+**Prompt:**
+```text
+From the previous analysis, show me:
+1. Critical issues with low effort (fix today)
+2. High issues with low effort (fix this week)
+3. The rest grouped by WCAG principle
+```
+
+**Result:**
+```markdown
+## 🔥 Fix TODAY (Critical + Low Effort)
+
+1. Missing form labels (WCAG 1.3.1)
+   - 8 instances
+   - Effort: 15 min total
+   - Users: screen-reader, keyboard-only
+   
+2. Images without alt text (WCAG 1.1.1)
+   - 5 instances
+   - Effort: 10 min total
+   - Users: screen-reader
+
+## ✅ Quick Wins (High + Low Effort)
+
+3. Color contrast on buttons (WCAG 1.4.3)
+   - 3 instances
+   - Effort: 20 min
+   - Fix: Change button color from #999 to #666
+```
+
+### Tips for Prioritization
+
+<Steps>
+  <Step title="Use the matrix">
+    Always prioritize by combining priority and effort:
+    - **Critical + Low effort** = Fix TODAY
+    - **Critical + Medium/High effort** = Plan for sprint
+    - **High + Low effort** = Quick wins
+    - **Medium/Low + High effort** = Evaluate carefully
+  </Step>
+  
+  <Step title="Validate duplicates">
+    If `deduplicatedCount` > `issueCount` in analyze-mixed results:
+    - Check `individualResults` to see which tool found it
+    - Higher confidence if multiple tools report the same issue
+    - Lower confidence if only one tool reports it (possible false positive)
+  </Step>
+  
+  <Step title="Review affected users">
+    Prioritize issues that affect:
+    - **screen-reader** and **keyboard-only** users (most common AT users)
+    - User groups that represent your actual user base
+    - Critical user journeys (checkout, signup, login)
+  </Step>
+  
+  <Step title="Leverage humanContext">
+    Read the real-world examples to understand:
+    - Actual impact on users
+    - Whether it's a blocker or annoyance
+    - Whether workarounds exist
+  </Step>
+  
+  <Step title="Consider WCAG level">
+    Legal and compliance perspective:
+    - **Level A**: Must fix (legal requirement in most jurisdictions)
+    - **Level AA**: Should fix (standard for compliance)
+    - **Level AAA**: Nice to have (enhanced accessibility)
+  </Step>
+</Steps>
+
+---
+
+## Advanced Tips
+
+### 1. SPA Analysis with Lazy Loading
+
+For single-page applications with dynamic content:
+
+<CodeGroup>
+```json Wait for Selector
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "browser": {
+      "waitForSelector": "[data-loaded='true']",
+      "waitForTimeout": 5000
+    }
+  }
+}
+```
+
+```json Wait for Network Idle
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "browser": {
+      "waitForTimeout": 3000,
+      "waitUntil": "networkidle0"
+    }
+  }
+}
+```
+</CodeGroup>
+
+<Tip>
+  Use `waitForSelector` when you know the app sets a specific attribute/element when loaded.
+</Tip>
+
+### 2. Mobile Viewport Analysis
+
+Test responsive layouts:
+
+```json
+{
+  "url": "https://responsive-site.com",
+  "options": {
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    }
+  }
+}
+```
+
+**Common mobile viewports:**
+- iPhone SE: 375x667
+- iPhone 12/13: 390x844
+- iPad: 768x1024
+- Android: 360x640
+
+### 3. Exclude Specific Rules
+
+Useful for known false positives:
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "excludeRules": ["color-contrast", "duplicate-id"]
+  }
+}
+```
+
+<Warning>
+  Only exclude rules after confirming they're false positives. Document why you're excluding them.
+</Warning>
+
+### 4. Contrast Analysis with AAA Level
+
+For maximum accessibility:
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "wcagLevel": "AAA",
+    "suggestFixes": true
+  }
+}
+```
+
+**Required contrast ratios:**
+
+| Text Type | AA | AAA |
+|-----------|----|----|----|
+| Normal text (< 18pt) | 4.5:1 | 7:1 |
+| Large text (≥ 18pt or 14pt bold) | 3:1 | 4.5:1 |
+| UI components | 3:1 | - |
+
+### 5. Specific Section Contrast
+
+Analyze only part of the page:
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "selector": ".hero-section",
+    "includePassingElements": false
+  }
+}
+```
+
+Common selectors:
+- `.header`, `header`, `[role="banner"]`
+- `.main-content`, `main`, `[role="main"]`
+- `.footer`, `footer`, `[role="contentinfo"]`
+- `.modal`, `[role="dialog"]`
+
+### 6. APCA Analysis (WCAG 3.0 Draft)
+
+For projects preparing for WCAG 3.0:
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "contrastAlgorithm": "APCA",
+    "suggestFixes": true
+  }
+}
+```
+
+**APCA vs WCAG 2.1:**
+
+<Tabs>
+  <Tab title="WCAG 2.1 (Current)">
+    **Algorithm:** Relative luminance ratio
+    
+    **Format:** 4.5:1, 7:1 (ratios)
+    
+    **Pros:**
+    - Current legal standard
+    - Well understood
+    - Widely supported
+    
+    **Cons:**
+    - Not perceptually uniform
+    - Doesn't account for polarity
+    - Can miss readability issues
+  </Tab>
+  
+  <Tab title="APCA (WCAG 3.0 Draft)">
+    **Algorithm:** Accessible Perceptual Contrast Algorithm
+    
+    **Format:** 75Lc, 60Lc (lightness contrast)
+    
+    **Pros:**
+    - More perceptually accurate
+    - Accounts for polarity (light-on-dark vs dark-on-light)
+    - Better for modern displays
+    
+    **Cons:**
+    - Still experimental
+    - Not yet a legal standard
+    - Limited tooling support
+  </Tab>
+</Tabs>
+
+**APCA thresholds:**
+- **75Lc**: Body text (16px)
+- **60Lc**: Large text (24px)
+- **45Lc**: Non-text UI components
+
+<Warning>
+  APCA is experimental (WCAG 3.0 draft). Use WCAG 2.1 for legal compliance.
+</Warning>
+
+---
+
+## Tool Comparison
+
+### Same Issue, Different Tools
+
+How different tools report the same problem:
+
+<Tabs>
+  <Tab title="axe-core">
+    ```json
+    {
+      "tool": "axe-core",
+      "ruleId": "image-alt",
+      "severity": "critical",
+      "impact": "critical",
+      "location": {
+        "selector": "img:nth-child(2)"
+      },
+      "message": "Images must have alternate text",
+      "html": "<img src='logo.png'>"
+    }
+    ```
+    
+    **Characteristics:**
+    - Compact selectors
+    - Clear impact levels
+    - HTML snippet included
+    - Low false positive rate
+  </Tab>
+  
+  <Tab title="Pa11y">
+    ```json
+    {
+      "tool": "pa11y",
+      "ruleId": "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37",
+      "severity": "serious",
+      "type": "error",
+      "location": {
+        "selector": "html > body > div > img:nth-child(2)"
+      },
+      "message": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+      "context": "<img src='logo.png'>"
+    }
+    ```
+    
+    **Characteristics:**
+    - Full CSS path selectors
+    - Verbose rule IDs
+    - Detailed messages
+    - Good HTML structure validation
+  </Tab>
+  
+  <Tab title="Lighthouse">
+    ```json
+    {
+      "tool": "lighthouse",
+      "ruleId": "image-alt",
+      "score": 0,
+      "displayValue": "2 elements",
+      "details": {
+        "items": [
+          {
+            "node": {
+              "selector": "img:nth-child(2)",
+              "snippet": "<img src='logo.png'>"
+            }
+          }
+        ]
+      },
+      "scoreDisplayMode": "binary"
+    }
+    ```
+    
+    **Characteristics:**
+    - Contributes to overall score
+    - Groups multiple instances
+    - Shows count of affected elements
+    - Part of larger accessibility score
+  </Tab>
+</Tabs>
+
+### Tool Feature Comparison
+
+| Feature | axe-core | Pa11y | Lighthouse | Contrast |
+|---------|----------|-------|------------|----------|
+| **Speed** | ~2-3s | ~2s | ~5-10s | ~1-2s |
+| **Selector format** | Compact | Full path | Compact | Compact |
+| **Severity levels** | 4 levels | 3 types | Binary | 4 levels |
+| **HTML snippet** | ✅ | ✅ | ✅ | ✅ |
+| **Confidence score** | ✅ | ✅ | - | Always 1.0 |
+| **False positives** | Very low | Moderate | Low | Very low |
+| **Scoring** | - | - | 0-100 | - |
+| **Fix suggestions** | - | - | Limited | ✅ Colors |
+| **WCAG 3.0 (APCA)** | - | - | - | ✅ |
+
+---
+
+## Frequently Asked Questions
+
+<AccordionGroup>
+  <Accordion title="Which tool should I use in CI/CD?" icon="git">
+    **For deployed web:** Use `analyze-mixed` for maximum coverage
+    
+    - Runs axe-core, Pa11y, and Lighthouse in parallel
+    - Deduplicates common issues
+    - Provides Lighthouse score for tracking
+    
+    **For color verification:** Use `analyze-contrast` with fix suggestions
+    
+    - Fast and focused
+    - Provides actionable color fixes
+    - Can run on specific components
+  </Accordion>
+  
+  <Accordion title="How do I handle false positives?" icon="circle-question">
+    1. **Verify with a second tool**: Run analyze-mixed and check if multiple tools report it
+    2. **Check confidence score**: Scores < 0.8 may be false positives
+    3. **Manual verification**: Test with actual assistive technology
+    4. **Exclude if confirmed**: Use `excludeRules` option with documentation
+    
+    ```json
+    {
+      "options": {
+        "excludeRules": ["duplicate-id"],
+        "excludeReason": "False positive: IDs are unique per component instance"
+      }
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Can I analyze authenticated pages?" icon="lock">
+    **Not directly.** Tools analyze public pages without authentication.
+    
+    **Workarounds:**
+    1. **Capture HTML**: Save authenticated page HTML and analyze with `html` parameter
+    2. **Test environment**: Configure test environment with auth bypass
+    3. **Component testing**: Analyze components in isolation
+    
+    Future enhancement planned for cookie-based auth.
+  </Accordion>
+  
+  <Accordion title="What are MCP Resources used for?" icon="database">
+    **Resources provide reference data** to complement analysis tools:
+    
+    - **WCAG criteria lookup**: `wcag://criteria/{criterion}`
+    - **Contrast thresholds**: `contrast://thresholds/wcag21` or `apca`
+    - **Lighthouse audits**: `lighthouse://audits`
+    
+    Resources are read-only and don't require input—they expose accessibility knowledge.
+    
+    **Example:**
+    ```
+    Tell me about WCAG 1.4.3 (contrast minimum)
+    ```
+  </Accordion>
+  
+  <Accordion title="What do severity levels mean?" icon="gauge">
+    | Severity | User Impact |
+    |----------|-------------|
+    | **critical** | Completely blocks users from tasks |
+    | **serious** | Major barriers, significantly hinders access |
+    | **moderate** | Some difficulty, but workarounds exist |
+    | **minor** | Annoyance that doesn't prevent access |
+    
+    <Info>
+      Use `priority` field for business decisions, not `severity`. Priority considers WCAG level and user impact.
+    </Info>
+  </Accordion>
+  
+  <Accordion title="How often should I run accessibility checks?" icon="calendar">
+    | Scenario | Frequency | Tool |
+    |----------|-----------|------|
+    | **During development** | Every feature branch | analyze-with-axe (fast) |
+    | **Pre-deployment** | Every release | analyze-mixed (comprehensive) |
+    | **Production monitoring** | Weekly or per sprint | analyze-mixed + Lighthouse |
+    | **After major redesigns** | Once | full-accessibility-audit prompt |
+    | **Continuous tracking** | Every commit | analyze-with-axe in CI |
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Workflows" icon="diagram-project" href="/guides/workflows">
+    Recommended workflows for common tasks
+  </Card>
+  <Card title="Effective Prompts" icon="message" href="/guides/effective-prompts">
+    Tips for better prompts
+  </Card>
+  <Card title="Enriched Context" icon="sparkles" href="/concepts/enriched-context">
+    Understanding enriched human context
+  </Card>
+  <Card title="WCAG Criteria Resource" icon="book" href="/resources/wcag-criteria">
+    Browse WCAG reference data
+  </Card>
+</CardGroup>

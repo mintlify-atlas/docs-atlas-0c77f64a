@@ -1,0 +1,374 @@
+---
+title: WCAG Criteria
+description: Reference data for WCAG 2.1 success criteria with levels, principles, and remediation guidance
+---
+
+The **WCAG Criteria** resource provides complete reference data for all WCAG 2.1 success criteria, including conformance levels, POUR principles, affected user groups, and suggested remediation actions.
+
+## URI Patterns
+
+<ParamField path="wcag://criteria" type="static">
+  Complete list of all WCAG 2.1 criteria (78 total)
+</ParamField>
+
+<ParamField path="wcag://criteria/{id}" type="template">
+  Specific criterion by ID (e.g., `1.4.3`, `2.4.7`)
+  
+  <Expandable title="Parameters">
+    <ParamField path="id" type="string" required>
+      WCAG criterion identifier in the format `{guideline}.{criterion}` (e.g., `1.4.3`, `2.1.1`)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="wcag://criteria/level/{level}" type="template">
+  Filter criteria by conformance level
+  
+  <Expandable title="Parameters">
+    <ParamField path="level" type="enum" required>
+      WCAG conformance level: `A`, `AA`, or `AAA`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="wcag://criteria/principle/{principle}" type="template">
+  Filter criteria by POUR principle
+  
+  <Expandable title="Parameters">
+    <ParamField path="principle" type="enum" required>
+      One of: `perceivable`, `operable`, `understandable`, `robust`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## POUR Principles
+
+WCAG 2.1 organizes criteria under four principles:
+
+| Principle | URI | Description |
+|-----------|-----|-------------|
+| **Perceivable** | `wcag://criteria/principle/perceivable` | Information must be presentable to users in ways they can perceive |
+| **Operable** | `wcag://criteria/principle/operable` | UI components must be operable by all users |
+| **Understandable** | `wcag://criteria/principle/understandable` | Information and operation must be understandable |
+| **Robust** | `wcag://criteria/principle/robust` | Content must work with current and future assistive technologies |
+
+## Response Schema
+
+### Single Criterion
+
+When requesting a specific criterion (e.g., `wcag://criteria/1.4.3`):
+
+<ResponseField name="id" type="string" required>
+  WCAG criterion identifier (e.g., `"1.4.3"`)
+</ResponseField>
+
+<ResponseField name="title" type="string" required>
+  Official criterion title (e.g., `"Contrast (Minimum)"`)
+</ResponseField>
+
+<ResponseField name="level" type="string" required>
+  Conformance level: `"A"`, `"AA"`, or `"AAA"`
+</ResponseField>
+
+<ResponseField name="principle" type="string" required>
+  POUR principle: `"perceivable"`, `"operable"`, `"understandable"`, or `"robust"`
+</ResponseField>
+
+<ResponseField name="guideline" type="string" required>
+  Parent guideline ID (e.g., `"1.4"` for Distinguishable)
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Brief explanation of the requirement
+</ResponseField>
+
+<ResponseField name="affectedUsers" type="string[]" required>
+  User groups impacted by violations (e.g., `["low-vision", "color-blind"]`)
+</ResponseField>
+
+<ResponseField name="suggestedActions" type="string[]" required>
+  Remediation recommendations
+</ResponseField>
+
+### Multiple Criteria
+
+When requesting filtered lists (e.g., `wcag://criteria/level/AA`), the response is an array of criterion objects with the same schema.
+
+## Examples
+
+### Get a Specific Criterion
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria/1.4.3' 
+});
+
+const criterion = JSON.parse(result.contents[0].text);
+```
+
+**Response:**
+
+```json
+{
+  "id": "1.4.3",
+  "title": "Contrast (Minimum)",
+  "level": "AA",
+  "principle": "perceivable",
+  "guideline": "1.4",
+  "description": "The visual presentation of text has a contrast ratio of at least 4.5:1",
+  "affectedUsers": ["low-vision", "color-blind"],
+  "suggestedActions": ["Ensure text has sufficient contrast against background"]
+}
+```
+
+### Get All Level AA Criteria
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria/level/AA' 
+});
+
+const criteria = JSON.parse(result.contents[0].text);
+console.log(`Found ${criteria.length} Level AA criteria`);
+// Output: Found 20 Level AA criteria
+```
+
+### Get All Perceivable Criteria
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria/principle/perceivable' 
+});
+
+const criteria = JSON.parse(result.contents[0].text);
+console.log(`Perceivable principle has ${criteria.length} criteria`);
+```
+
+**Returns:** All criteria under Guidelines 1.1 through 1.4 (Non-text Content, Time-based Media, Adaptable, Distinguishable)
+
+### Get All Criteria
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria' 
+});
+
+const allCriteria = JSON.parse(result.contents[0].text);
+console.log(`Total WCAG 2.1 criteria: ${allCriteria.length}`);
+// Output: Total WCAG 2.1 criteria: 78
+```
+
+## Quick Reference Tables
+
+### Level A (Must Have)
+
+Fundamental accessibility features required for basic access:
+
+| ID | Title | Affected Users | Guideline |
+|----|-------|----------------|------------|
+| 1.1.1 | Non-text Content | screen-reader, low-vision | Text Alternatives |
+| 1.3.1 | Info and Relationships | screen-reader | Adaptable |
+| 2.1.1 | Keyboard | motor-impairment, keyboard-only | Keyboard Accessible |
+| 2.4.1 | Bypass Blocks | screen-reader, keyboard-only | Navigable |
+| 4.1.2 | Name, Role, Value | screen-reader | Compatible |
+
+### Level AA (Should Have)
+
+Additional features addressing common barriers:
+
+| ID | Title | Affected Users | Guideline |
+|----|-------|----------------|------------|
+| 1.4.3 | Contrast (Minimum) | low-vision, color-blind | Distinguishable |
+| 1.4.4 | Resize Text | low-vision | Distinguishable |
+| 2.4.6 | Headings and Labels | screen-reader, cognitive | Navigable |
+| 2.4.7 | Focus Visible | keyboard-only | Navigable |
+| 3.2.4 | Consistent Identification | cognitive | Predictable |
+
+### Level AAA (Nice to Have)
+
+Enhanced features for optimal accessibility:
+
+| ID | Title | Affected Users | Guideline |
+|----|-------|----------------|------------|
+| 1.4.6 | Contrast (Enhanced) | low-vision | Distinguishable |
+| 2.4.9 | Link Purpose (Link Only) | screen-reader | Navigable |
+| 3.1.5 | Reading Level | cognitive | Readable |
+| 2.5.5 | Target Size | motor-impairment | Input Modalities |
+
+## Common Use Cases
+
+### Look Up Issue Context
+
+When an analysis tool reports a WCAG violation:
+
+```typescript
+// Analysis returns: { wcagCriterion: "1.4.3", ... }
+const violation = analysisResult.violations[0];
+
+const criterion = await client.readResource({ 
+  uri: `wcag://criteria/${violation.wcagCriterion}` 
+});
+
+const data = JSON.parse(criterion.contents[0].text);
+
+console.log(`Issue: ${data.title}`);
+console.log(`Affected users: ${data.affectedUsers.join(', ')}`);
+console.log(`How to fix: ${data.suggestedActions[0]}`);
+```
+
+### Build Compliance Checklist
+
+Generate a checklist for a specific conformance level:
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria/level/AA' 
+});
+
+const criteria = JSON.parse(result.contents[0].text);
+
+criteria.forEach(c => {
+  console.log(`[ ] ${c.id}: ${c.title}`);
+});
+```
+
+### Prioritize Remediation
+
+Find all criteria affecting a specific user group:
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria' 
+});
+
+const allCriteria = JSON.parse(result.contents[0].text);
+
+const screenReaderIssues = allCriteria.filter(c => 
+  c.affectedUsers.includes('screen-reader')
+);
+
+console.log(`${screenReaderIssues.length} criteria affect screen reader users`);
+```
+
+### Filter by Principle
+
+Focus remediation on one POUR principle at a time:
+
+```typescript
+const result = await client.readResource({ 
+  uri: 'wcag://criteria/principle/operable' 
+});
+
+const operableCriteria = JSON.parse(result.contents[0].text);
+
+console.log('Operable criteria (keyboard, navigation, timing):');
+operableCriteria.forEach(c => {
+  console.log(`- ${c.id}: ${c.title} (Level ${c.level})`);
+});
+```
+
+## Integration with Tools
+
+WCAG criteria resources complement analysis tools:
+
+<Steps>
+  <Step title="Run analysis">
+    Use `analyze-with-axe`, `analyze-with-lighthouse`, or `analyze-mixed` to find issues
+    
+    ```typescript
+    const analysis = await analyzeWithAxe('https://example.com');
+    ```
+  </Step>
+  
+  <Step title="Look up criteria">
+    For each issue, use the WCAG criterion ID to get full context
+    
+    ```typescript
+    const criterion = await client.readResource({
+      uri: `wcag://criteria/${issue.wcagCriterion}`
+    });
+    ```
+  </Step>
+  
+  <Step title="Apply remediation">
+    Use `suggestedActions` from the criterion to guide fixes
+    
+    ```typescript
+    const data = JSON.parse(criterion.contents[0].text);
+    console.log('Suggested actions:');
+    data.suggestedActions.forEach(action => console.log(`- ${action}`));
+    ```
+  </Step>
+</Steps>
+
+## Affected User Groups
+
+The `affectedUsers` field uses these standardized values:
+
+| User Group | Description |
+|------------|-------------|
+| `screen-reader` | Users who rely on screen readers (blind, low-vision) |
+| `low-vision` | Users with partial sight who may use magnification |
+| `color-blind` | Users with color vision deficiencies |
+| `motor-impairment` | Users with limited mobility or dexterity |
+| `keyboard-only` | Users who navigate without a mouse |
+| `cognitive` | Users with cognitive or learning disabilities |
+| `deaf` | Users who are deaf or hard of hearing |
+| `seizure` | Users sensitive to flashing or motion |
+
+## Error Responses
+
+Invalid criterion IDs return an error object:
+
+```json
+{
+  "error": "Criterio WCAG 9.9.9 no encontrado"
+}
+```
+
+Invalid level values:
+
+```json
+{
+  "error": "Nivel inválido: B. Use A, AA o AAA"
+}
+```
+
+Invalid principles:
+
+```json
+{
+  "error": "Principio inválido: accessible. Use perceivable, operable, understandable o robust"
+}
+```
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Contrast Thresholds" icon="palette" href="/resources/contrast-thresholds">
+    Specific contrast ratio requirements for criteria 1.4.3 and 1.4.6
+  </Card>
+  
+  <Card title="Lighthouse Audits" icon="lighthouse" href="/resources/lighthouse-audits">
+    Map Lighthouse audits to WCAG criteria
+  </Card>
+  
+  <Card title="Analysis Tools" icon="magnifying-glass" href="/tools/overview">
+    Tools that detect WCAG violations
+  </Card>
+  
+  <Card title="Prompts" icon="message" href="/prompts/overview">
+    Use `explain-wcag-criterion` for detailed explanations
+  </Card>
+</CardGroup>
+
+## Standards Reference
+
+This resource is based on:
+
+- **WCAG 2.1** (W3C Recommendation, June 2018)
+- **Level A**: 30 criteria
+- **Level AA**: 20 additional criteria (50 total)
+- **Level AAA**: 28 additional criteria (78 total)
+
+For the official specification, see: [WCAG 2.1 Guidelines](https://www.w3.org/TR/WCAG21/)

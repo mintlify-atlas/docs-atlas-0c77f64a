@@ -1,0 +1,492 @@
+---
+title: analyze-contrast
+description: Dedicated color contrast analysis supporting both WCAG 2.1 and APCA (WCAG 3.0 draft) algorithms
+---
+
+Analyzes color contrast on web pages or raw HTML to verify compliance with WCAG contrast requirements. Provides detailed contrast ratios, identifies failing elements, and suggests color fixes that meet accessibility standards.
+
+## Best For
+
+<Check>Specific color contrast analysis</Check>
+<Check>WCAG 2.1 or APCA algorithm comparison</Check>
+<Check>Text size and weight considerations</Check>
+<Check>Getting suggested color fixes with CSS code</Check>
+
+## Parameters
+
+<ParamField path="url" type="string">
+  URL of the page to analyze
+  
+  <Note>Either `url` or `html` is required, but not both.</Note>
+</ParamField>
+
+<ParamField path="html" type="string">
+  Raw HTML content to analyze (alternative to URL)
+  
+  Useful for analyzing color schemes in components or templates.
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configuration options for the analysis
+  
+  <Expandable title="properties">
+    <ParamField path="wcagLevel" type="string" default="AA">
+      WCAG conformance level: `"AA"` or `"AAA"`
+      
+      - **AA**: 4.5:1 for normal text, 3:1 for large text
+      - **AAA**: 7:1 for normal text, 4.5:1 for large text
+    </ParamField>
+    
+    <ParamField path="contrastAlgorithm" type="string" default="WCAG21">
+      Algorithm to use:
+      - `"WCAG21"` - WCAG 2.1 standard (default)
+      - `"APCA"` - APCA (WCAG 3.0 draft - experimental)
+    </ParamField>
+    
+    <ParamField path="selector" type="string">
+      CSS selector to scope analysis to specific section
+      
+      ```json
+      "#main-content"
+      ```
+    </ParamField>
+    
+    <ParamField path="suggestFixes" type="boolean" default={true}>
+      Include suggested color fixes for failing elements
+    </ParamField>
+    
+    <ParamField path="includePassingElements" type="boolean" default={false}>
+      Include elements that pass contrast requirements in results
+    </ParamField>
+    
+    <ParamField path="browser" type="object">
+      Browser behavior options
+      
+      <Expandable title="properties">
+        <ParamField path="waitForSelector" type="string">
+          CSS selector to wait for before analysis
+        </ParamField>
+        
+        <ParamField path="waitForTimeout" type="number">
+          Milliseconds to wait before analysis (max 60,000ms)
+        </ParamField>
+        
+        <ParamField path="viewport" type="object">
+          Viewport dimensions
+          
+          <Expandable title="properties">
+            <ParamField path="width" type="number" default="1280">
+              Viewport width in pixels
+            </ParamField>
+            <ParamField path="height" type="number" default="720">
+              Viewport height in pixels
+            </ParamField>
+          </Expandable>
+        </ParamField>
+        
+        <ParamField path="ignoreHTTPSErrors" type="boolean" default={false}>
+          Ignore HTTPS certificate errors (for local dev servers)
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean" required>
+  Whether the analysis completed successfully
+</ResponseField>
+
+<ResponseField name="target" type="string" required>
+  The analyzed URL or `"[html content]"`
+</ResponseField>
+
+<ResponseField name="wcagLevel" type="string" required>
+  WCAG level used for analysis (`"AA"` or `"AAA"`)
+</ResponseField>
+
+<ResponseField name="issueCount" type="number" required>
+  Total number of contrast issues found
+</ResponseField>
+
+<ResponseField name="issues" type="array" required>
+  List of contrast issues
+  
+  <Expandable title="Issue Object">
+    <ResponseField name="id" type="string">
+      Unique issue identifier
+    </ResponseField>
+    
+    <ResponseField name="ruleId" type="string">
+      Always `"color-contrast"`
+    </ResponseField>
+    
+    <ResponseField name="tool" type="string">
+      Always `"contrast-analyzer"`
+    </ResponseField>
+    
+    <ResponseField name="severity" type="string">
+      Issue severity: `"serious"` (fails requirements) or `"minor"` (passes)
+    </ResponseField>
+    
+    <ResponseField name="wcag" type="object">
+      WCAG criterion details
+      
+      <Expandable title="properties">
+        <ResponseField name="criterion" type="string">
+          WCAG criterion: `"1.4.3"` (AA) or `"1.4.6"` (AAA)
+        </ResponseField>
+        <ResponseField name="level" type="string">
+          WCAG level: `"AA"` or `"AAA"`
+        </ResponseField>
+        <ResponseField name="principle" type="string">
+          Always `"perceivable"`
+        </ResponseField>
+        <ResponseField name="version" type="string">
+          WCAG version: `"2.1"` or `"3.0"` (for APCA)
+        </ResponseField>
+        <ResponseField name="title" type="string">
+          Criterion title (e.g., `"Contrast (Minimum)"`)
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="location" type="object">
+      Element location information
+      
+      <Expandable title="properties">
+        <ResponseField name="selector" type="string">
+          CSS selector for the element
+        </ResponseField>
+        <ResponseField name="snippet" type="string">
+          HTML snippet of the element
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="message" type="string">
+      Human-readable description of the contrast issue
+    </ResponseField>
+    
+    <ResponseField name="humanContext" type="string">
+      Explanation of real-world impact on users
+    </ResponseField>
+    
+    <ResponseField name="suggestedActions" type="array">
+      List of remediation suggestions
+    </ResponseField>
+    
+    <ResponseField name="affectedUsers" type="array">
+      User groups affected (e.g., `"low-vision"`, `"color-blind"`)
+    </ResponseField>
+    
+    <ResponseField name="contrastData" type="object">
+      Detailed contrast information
+      
+      <Expandable title="properties">
+        <ResponseField name="foreground" type="string">
+          Foreground (text) color in rgb format
+        </ResponseField>
+        <ResponseField name="background" type="string">
+          Background color in rgb format
+        </ResponseField>
+        <ResponseField name="currentRatio" type="number">
+          Current contrast ratio (WCAG 2.1) or lightness (APCA)
+        </ResponseField>
+        <ResponseField name="requiredRatio" type="number">
+          Required ratio to pass
+        </ResponseField>
+        <ResponseField name="isLargeText" type="boolean">
+          Whether text qualifies as "large text" (18pt+ or 14pt+ bold)
+        </ResponseField>
+        <ResponseField name="fontSize" type="number">
+          Font size in pixels
+        </ResponseField>
+        <ResponseField name="fontWeight" type="number">
+          Font weight (400 = normal, 700 = bold)
+        </ResponseField>
+        <ResponseField name="suggestedFix" type="object">
+          Suggested colors to fix the issue
+          
+          <Expandable title="properties">
+            <ResponseField name="foreground" type="string">
+              Suggested foreground color (hex)
+            </ResponseField>
+            <ResponseField name="background" type="string">
+              Suggested background color (hex)
+            </ResponseField>
+            <ResponseField name="newRatio" type="number">
+              New contrast ratio after fix
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="summary" type="object" required>
+  Aggregated statistics
+  
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total text elements analyzed
+    </ResponseField>
+    
+    <ResponseField name="passing" type="number">
+      Number of elements that pass
+    </ResponseField>
+    
+    <ResponseField name="failing" type="number">
+      Number of elements that fail
+    </ResponseField>
+    
+    <ResponseField name="byTextSize" type="object">
+      Breakdown by text size
+      
+      ```json
+      {
+        "normalText": { "passing": 18, "failing": 3 },
+        "largeText": { "passing": 4, "failing": 0 }
+      }
+      ```
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Analysis duration in milliseconds
+</ResponseField>
+
+## Contrast Requirements
+
+### WCAG 2.1 (Standard)
+
+| Level | Normal Text | Large Text | Non-text |
+|-------|-------------|------------|----------|
+| **AA** | 4.5:1 | 3:1 | 3:1 |
+| **AAA** | 7:1 | 4.5:1 | - |
+
+**Large text** = 18pt+ (24px) or 14pt+ bold (18.66px)
+
+### APCA (WCAG 3.0 Draft)
+
+| Element Type | Required Lightness (Lc) |
+|--------------|-------------------------|
+| Body text | 75Lc |
+| Large text | 60Lc |
+| Non-text | 45Lc |
+
+<Warning>
+  APCA is experimental and part of the WCAG 3.0 draft. Use WCAG 2.1 for legal/regulatory compliance.
+</Warning>
+
+## Examples
+
+<CodeGroup>
+
+```text Natural Language
+Check the color contrast of https://example.com
+```
+
+```json JSON Input
+{
+  "url": "https://example.com"
+}
+```
+
+```json WCAG AAA Level
+{
+  "url": "https://example.com",
+  "options": {
+    "wcagLevel": "AAA"
+  }
+}
+```
+
+```json Specific Section
+{
+  "url": "https://example.com",
+  "options": {
+    "selector": "header",
+    "suggestFixes": true
+  }
+}
+```
+
+```json APCA Algorithm
+{
+  "url": "https://example.com",
+  "options": {
+    "contrastAlgorithm": "APCA"
+  }
+}
+```
+
+```json Include Passing Elements
+{
+  "url": "https://example.com",
+  "options": {
+    "includePassingElements": true
+  }
+}
+```
+
+```json HTML Analysis
+{
+  "html": "<div style='background: #fff'><p style='color: #999'>Low contrast text</p><h1 style='color: #333'>Good contrast heading</h1></div>",
+  "options": {
+    "wcagLevel": "AA",
+    "includePassingElements": true
+  }
+}
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "success": true,
+  "target": "https://example.com",
+  "wcagLevel": "AA",
+  "issueCount": 3,
+  "issues": [
+    {
+      "id": "contrast-0",
+      "ruleId": "color-contrast",
+      "tool": "contrast-analyzer",
+      "severity": "serious",
+      "wcag": {
+        "criterion": "1.4.3",
+        "level": "AA",
+        "principle": "perceivable",
+        "version": "2.1",
+        "title": "Contrast (Minimum)"
+      },
+      "location": {
+        "selector": "p.subtitle",
+        "snippet": "<p class=\"subtitle\">Light gray text on white</p>"
+      },
+      "message": "Contrast ratio 2.5:1 does not meet AA requirements (4.5:1 required for normal text)",
+      "humanContext": "Users with low vision or color blindness may have difficulty reading this text. The current contrast of 2.5:1 is below the AA threshold of 4.5:1.",
+      "suggestedActions": [
+        "Increase contrast ratio to at least 4.5:1",
+        "Consider using #767676 as the text color"
+      ],
+      "affectedUsers": ["low-vision", "color-blind"],
+      "contrastData": {
+        "foreground": "rgb(180, 180, 180)",
+        "background": "rgb(255, 255, 255)",
+        "currentRatio": 2.5,
+        "requiredRatio": 4.5,
+        "isLargeText": false,
+        "fontSize": 16,
+        "fontWeight": 400,
+        "suggestedFix": {
+          "foreground": "#767676",
+          "background": "#ffffff",
+          "newRatio": 4.54
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "passing": 22,
+    "failing": 3,
+    "byTextSize": {
+      "normalText": { "passing": 18, "failing": 3 },
+      "largeText": { "passing": 4, "failing": 0 }
+    }
+  },
+  "duration": 1234
+}
+```
+
+## Use Cases
+
+### Design System Validation
+
+```json
+{
+  "url": "https://design-system.myapp.com/colors",
+  "options": {
+    "wcagLevel": "AA",
+    "includePassingElements": true
+  }
+}
+```
+
+Validate that your design system's color palette meets WCAG requirements.
+
+### Compare WCAG 2.1 vs APCA
+
+```text
+Analyze the contrast of https://example.com using both WCAG 2.1 and APCA algorithms
+```
+
+Run twice with different `contrastAlgorithm` values to compare results.
+
+### Header/Footer Specific Analysis
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "selector": "header, footer"
+  }
+}
+```
+
+Focus on specific sections with potentially problematic color schemes.
+
+### Component Color Testing
+
+```json
+{
+  "html": "<button style='background: #3498db; color: #fff;'>Submit</button>",
+  "options": {
+    "wcagLevel": "AAA"
+  }
+}
+```
+
+Test component color combinations before implementing in production.
+
+<Tip>
+  Use `suggestFixes: true` (default) to get actionable color recommendations with exact hex values and expected contrast ratios.
+</Tip>
+
+## WCAG 2.1 vs APCA
+
+| Aspect | WCAG 2.1 | APCA |
+|--------|----------|------|
+| **Unit** | Ratio (e.g., 4.5:1) | Lightness contrast (Lc) |
+| **Polarity** | Not considered | Light-on-dark vs dark-on-light |
+| **Status** | Current standard | Experimental (WCAG 3.0 draft) |
+| **Legal/regulatory** | Yes | Not yet |
+| **Perceptual accuracy** | Good | Better |
+
+<Note>
+  APCA is more perceptually accurate but not yet a legal standard. Use WCAG 2.1 for compliance, but consider APCA for future-proofing your design.
+</Note>
+
+## Related Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass" href="/tools/analyze-with-axe">
+    Full accessibility analysis (includes basic contrast)
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse" href="/tools/analyze-with-lighthouse">
+    Lighthouse includes contrast audits
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Run multiple tools together
+  </Card>
+  <Card title="Contrast Check Prompt" icon="terminal" href="/prompts/contrast-check">
+    Guided contrast analysis workflow
+  </Card>
+</CardGroup>

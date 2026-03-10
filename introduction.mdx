@@ -1,0 +1,206 @@
+---
+title: Introduction
+description: AccessibilityHub is an MCP server that brings professional web accessibility testing to AI assistants
+---
+
+AccessibilityHub is a Model Context Protocol (MCP) server that orchestrates professional-grade web accessibility testing tools. It enables AI assistants like Claude to analyze websites for WCAG compliance, check color contrast, and provide detailed remediation guidance with enriched human context.
+
+## What is AccessibilityHub?
+
+AccessibilityHub provides AI assistants with access to industry-standard accessibility testing tools:
+
+- **axe-core** - Comprehensive WCAG 2.0/2.1 compliance checking
+- **Pa11y** - Alternative WCAG testing engine for cross-validation
+- **Lighthouse** - Google's accessibility scoring and audit system
+- **Color Contrast Analysis** - Dedicated WCAG 2.1 and APCA (WCAG 3.0 draft) contrast checking
+
+Through the Model Context Protocol, these tools become available to any MCP-compatible client, allowing you to have natural conversations about accessibility issues and receive detailed, actionable guidance.
+
+## Key Features
+
+### Enriched Human Context
+
+Every accessibility issue includes enriched context beyond raw tool output:
+
+<CodeGroup>
+```json Example Issue Output
+{
+  "ruleId": "image-alt",
+  "severity": "serious",
+  "wcag": {
+    "criterion": "1.1.1",
+    "level": "A",
+    "principle": "perceivable"
+  },
+  "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**\n\nAll non-text content must have a text alternative...",
+  "affectedUsers": ["screen-reader", "low-vision"],
+  "priority": "critical",
+  "remediationEffort": "low",
+  "suggestedActions": [
+    "Add descriptive alt attribute to images",
+    "Use aria-label for decorative icons with function",
+    "Mark decorative images with empty alt=\"\""
+  ]
+}
+```
+</CodeGroup>
+
+Each issue tells you:
+- **What** the problem is (WCAG criterion, description)
+- **Who** it affects (screen-reader users, keyboard-only, low-vision, etc.)
+- **Why** it matters (real-world impact with examples)
+- **How** to fix it (step-by-step remediation actions)
+- **When** to fix it (priority based on severity and user impact)
+- **Effort** required (low, medium, high)
+
+### Multiple Analysis Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass">
+    Fast, accurate WCAG analysis using axe-core with low false positive rates
+  </Card>
+  <Card title="analyze-with-pa11y" icon="check-double">
+    Alternative testing engine for cross-validation and maximum coverage
+  </Card>
+  <Card title="analyze-with-lighthouse" icon="lighthouse">
+    Google's accessibility scoring (0-100) with score improvement guidance
+  </Card>
+  <Card title="analyze-contrast" icon="palette">
+    Dedicated color contrast analysis with suggested color fixes for WCAG compliance
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group">
+    Run multiple tools in parallel with intelligent deduplication
+  </Card>
+</CardGroup>
+
+### Pre-Built Prompt Templates
+
+Common workflows are available as MCP prompts:
+
+- **full-accessibility-audit** - Comprehensive audit using all three tools with Lighthouse scoring
+- **quick-accessibility-check** - Fast critical issue identification
+- **pre-deploy-check** - GO/NO-GO deployment decision based on blocking issues
+- **quick-wins-report** - High-impact, low-effort fixes for sprint planning
+- **contrast-check** - Detailed color contrast review with CSS fix suggestions
+- **lighthouse-score-improvement** - Phased plan to reach target accessibility scores
+- **explain-wcag-criterion** - Deep educational dive into any WCAG success criterion
+
+### WCAG Reference Resources
+
+AccessibilityHub exposes MCP resources for quick WCAG lookups:
+
+- `wcag://criteria` - Complete WCAG 2.1 criteria reference
+- `wcag://criteria/{id}` - Specific criterion details (e.g., `wcag://criteria/1.4.3`)
+- `wcag://criteria/level/AA` - Filter by conformance level
+- `contrast://thresholds/wcag21` - WCAG 2.1 contrast requirements
+- `contrast://thresholds/apca` - APCA (WCAG 3.0 draft) thresholds
+- `lighthouse://audits` - Lighthouse accessibility audit catalog
+
+## Why Use AccessibilityHub?
+
+<AccordionGroup>
+  <Accordion title="For Development Teams">
+    - Catch accessibility issues during development, not after deployment
+    - Get actionable fix suggestions with code examples
+    - Prioritize issues by user impact and remediation effort
+    - Integrate accessibility checks into your workflow naturally through AI assistants
+  </Accordion>
+
+  <Accordion title="For Accessibility Specialists">
+    - Leverage multiple industry-standard tools in one place
+    - Cross-validate findings between axe-core and Pa11y
+    - Access detailed WCAG criteria explanations on demand
+    - Generate compliance reports with human-readable context
+  </Accordion>
+
+  <Accordion title="For Product Managers">
+    - Understand the real-world impact of accessibility issues
+    - Plan sprints with quick-wins reports (high impact, low effort)
+    - Make informed deployment decisions with pre-deploy checks
+    - Track Lighthouse accessibility scores over time
+  </Accordion>
+
+  <Accordion title="For Learning & Training">
+    - Each issue includes educational context about WCAG criteria
+    - Understand which users are affected and how
+    - See real-world examples of accessibility barriers
+    - Learn best practices through suggested remediation actions
+  </Accordion>
+</AccordionGroup>
+
+## How It Works
+
+<Steps>
+  <Step title="Install AccessibilityHub">
+    Install the MCP server using npm, pnpm, or run directly with npx (no installation needed).
+  </Step>
+  <Step title="Configure Your MCP Client">
+    Add AccessibilityHub to your MCP client configuration (Claude Desktop, Cursor, Windsurf, etc.).
+  </Step>
+  <Step title="Ask Your AI Assistant">
+    Simply ask: "Analyze the accessibility of https://example.com" and receive detailed results.
+  </Step>
+  <Step title="Review & Fix Issues">
+    Get prioritized issues with human-readable context, affected users, and step-by-step remediation guidance.
+  </Step>
+</Steps>
+
+## Example Interaction
+
+```
+You: Analyze the accessibility of https://example.com
+
+Claude: I'll analyze that page using our accessibility tools...
+
+[Runs analyze-mixed tool with axe-core and Pa11y]
+
+I found 8 accessibility issues:
+
+🔴 Critical (2 issues)
+- Missing alt text on 2 images (WCAG 1.1.1)
+  Affects: screen-reader, low-vision users
+  Fix: Add descriptive alt attributes
+  Effort: Low
+
+🟠 Serious (3 issues)
+- Insufficient color contrast on form labels (WCAG 1.4.3)
+  Current ratio: 2.8:1, Required: 4.5:1
+  Suggested color: #767676
+  Affects: low-vision, color-blind users
+  Effort: Low
+
+- Form inputs missing associated labels (WCAG 1.3.1)
+  Affects: screen-reader users
+  Effort: Low
+
+[...]
+
+You: Show me how to fix the image alt text issue
+
+Claude: Here's how to fix the missing alt text:
+
+[Provides before/after code examples with explanations]
+```
+
+## Requirements
+
+- **Node.js** ≥ 20
+- **Chrome/Chromium** (automatically downloaded by Puppeteer on first run)
+- **MCP-compatible client** (Claude Desktop, Cursor, Windsurf, Claude Code CLI, etc.)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running in 5 minutes
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed installation instructions for all package managers
+  </Card>
+  <Card title="MCP Server Concepts" icon="server" href="/concepts/mcp-server">
+    Learn how AccessibilityHub implements MCP
+  </Card>
+  <Card title="Workflows Guide" icon="diagram-project" href="/guides/workflows">
+    Recommended workflows for common tasks
+  </Card>
+</CardGroup>

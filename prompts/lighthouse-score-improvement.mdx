@@ -1,0 +1,342 @@
+---
+title: Lighthouse Score Improvement
+description: Prioritized improvement plan to reach a target Lighthouse accessibility score
+---
+
+Prioritized improvement plan to reach a target **Lighthouse accessibility score**.
+
+## Description
+
+This prompt analyzes a page with Lighthouse and creates a phased improvement plan to reach a specific target accessibility score. It identifies the current gap, ranks failing audits by score impact, and organizes fixes into phases with estimated score gains and code examples.
+
+**Best for:** Improving accessibility scores methodically, sprint planning around accessibility goals, tracking progress toward a target.
+
+## Arguments
+
+| Argument | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `url` | string | ✅ | - | URL of the page to improve |
+| `targetScore` | number | | `90` | Target Lighthouse accessibility score to achieve (0-100) |
+
+## Example Usage
+
+### Basic Usage
+
+```plaintext
+Use the lighthouse-score-improvement prompt with:
+- url: https://my-site.com
+```
+
+### With Custom Target
+
+```plaintext
+Use the lighthouse-score-improvement prompt with:
+- url: https://my-site.com
+- targetScore: 95
+```
+
+### Natural Language
+
+```plaintext
+Help me improve the accessibility score of https://example.com to 95
+```
+
+## Output Includes
+
+The prompt generates a goal-oriented improvement plan with:
+
+### 1. Current State
+
+- Current score
+- Target score
+- Gap (points needed)
+- Rating and audit counts
+
+### 2. Score Impact Analysis
+
+Every failing audit ranked by:
+
+- Estimated score impact
+- Number of affected elements
+- Effort estimate
+- WCAG criterion mapping
+
+### 3. Phased Improvement Plan
+
+Fixes organized into phases:
+
+- **Phase 1: Critical Fixes** - Highest impact issues
+- **Phase 2: Important Fixes** - Medium impact
+- **Phase 3: Final Polish** - Remaining issues
+
+Each phase includes:
+- Estimated score after completion
+- Code examples with before/after
+- Time estimates
+
+### 4. Manual Review Audits
+
+Audits requiring manual verification with testing guidance
+
+### 5. Progress Checklist
+
+Copyable markdown checklist for tracking implementation
+
+## Example Output Structure
+
+```markdown
+## 1. Current State
+
+- **Current Score**: 68/100
+- **Target Score**: 90/100
+- **Gap**: 22 points
+- **Rating**: Needs Improvement
+- **Failing audits**: 9
+- **Passing audits**: 26
+
+---
+
+## 2. Score Impact Analysis
+
+| # | Audit | WCAG Criterion | Impact | Elements | Effort |
+|---|-------|---------------|--------|----------|--------|
+| 1 | color-contrast | 1.4.3 | High | 15 | 30 min |
+| 2 | image-alt | 1.1.1 | High | 8 | 15 min |
+| 3 | label | 3.3.2 | Medium | 4 | 10 min |
+| 4 | heading-order | 2.4.6 | Medium | 3 | 20 min |
+| 5 | link-name | 2.4.4 | Low | 2 | 5 min |
+
+---
+
+## 3. Improvement Plan
+
+### Phase 1: Critical Fixes (estimated score after: 78/100)
+
+#### color-contrast (WCAG 1.4.3)
+- **Current**: 15 elements fail contrast check
+- **Fix**: Increase text contrast ratios
+- **Estimated gain**: +6 points
+
+```html
+<!-- Before -->
+<p style="color: #aaa">Low contrast</p>
+
+<!-- After -->
+<p style="color: #595959">Sufficient contrast (4.54:1)</p>
+```
+
+#### image-alt (WCAG 1.1.1)
+- **Current**: 8 images missing alt text
+- **Fix**: Add descriptive alt attributes
+- **Estimated gain**: +4 points
+
+```html
+<!-- Before -->
+<img src="product.jpg">
+
+<!-- After -->
+<img src="product.jpg" alt="Wireless headphones in matte black">
+```
+
+---
+
+### Phase 2: Important Fixes (estimated score after: 88/100)
+
+#### label (WCAG 3.3.2)
+- **Current**: 4 form inputs without labels
+- **Fix**: Associate labels with inputs
+- **Estimated gain**: +6 points
+
+```html
+<!-- Before -->
+<input type="text" placeholder="Name">
+
+<!-- After -->
+<label for="name">Full Name</label>
+<input type="text" id="name" placeholder="John Doe">
+```
+
+---
+
+### Phase 3: Final Polish (estimated score after: 93/100)
+
+#### heading-order (WCAG 2.4.6)
+- **Current**: Headings skip levels (h1 → h3)
+- **Fix**: Restructure heading hierarchy
+- **Estimated gain**: +3 points
+
+#### link-name (WCAG 2.4.4)
+- **Current**: 2 links with vague text ("click here")
+- **Fix**: Use descriptive link text
+- **Estimated gain**: +2 points
+
+```html
+<!-- Before -->
+<a href="/docs">Click here</a> for documentation
+
+<!-- After -->
+<a href="/docs">Read the documentation</a>
+```
+
+---
+
+## 5. Progress Checklist
+
+```markdown
+## Score Improvement Checklist
+Target: 90/100
+
+### Phase 1 — Critical Fixes (Target: 78/100)
+- [ ] Fix contrast on 15 elements (30 min)
+- [ ] Add alt text to 8 images (15 min)
+
+### Phase 2 — Important Fixes (Target: 88/100)
+- [ ] Add labels to 4 form fields (10 min)
+- [ ] Fix heading hierarchy (20 min)
+
+### Phase 3 — Final Polish (Target: 93/100)
+- [ ] Add accessible names to 2 links (5 min)
+- [ ] Fix tabindex values (10 min)
+```
+```
+
+## Phased Approach
+
+<Steps>
+  <Step title="Phase 1: Critical Fixes">
+    Focus on highest-impact issues that provide the biggest score boost. These are typically fundamental accessibility problems.
+  </Step>
+  
+  <Step title="Phase 2: Important Fixes">
+    Address medium-impact issues. These often require more time but are essential for reaching your target.
+  </Step>
+  
+  <Step title="Phase 3: Final Polish">
+    Fix remaining issues to exceed your target score. These may be smaller improvements but contribute to overall quality.
+  </Step>
+  
+  <Step title="Verify & Monitor">
+    Re-run the audit to confirm score improvement. Set up monitoring to track regression.
+  </Step>
+</Steps>
+
+## Lighthouse Score Improvement vs Other Prompts
+
+| Aspect | `lighthouse-score-improvement` | `lighthouse-audit` | `full-accessibility-audit` |
+|--------|-------------------------------|-------------------|---------------------------|
+| **Goal** | Reach a target score | Understand current score | Comprehensive audit |
+| **Output** | Phased action plan | Score report | Full remediation plan |
+| **Unique value** | Gap analysis + phases | Score breakdown | Cross-tool coverage |
+| **Tracking** | Built-in checklist | No checklist | No checklist |
+| **Best for** | Score improvement | Score monitoring | Compliance reviews |
+
+<Tip>
+  Use this prompt when you have a **specific score target** (e.g., "We need to reach 90 before launch"). For general monitoring, use `lighthouse-audit` instead.
+</Tip>
+
+## When to Use
+
+| Scenario | Recommended |
+|----------|-------------|
+| Accessibility score is below target | ✅ Yes |
+| Sprint planning for accessibility | ✅ Yes |
+| Methodical score improvement | ✅ Yes |
+| Product launch requirements | ✅ Yes |
+| Understanding current score | Use `lighthouse-audit` instead |
+| Full compliance review | Use `full-accessibility-audit` instead |
+| Pre-deployment verification | Use `pre-deploy-check` instead |
+
+## Score Improvement Strategies
+
+<AccordionGroup>
+  <Accordion title="Quick Wins First">
+    Start with Phase 1 fixes that provide maximum score improvement with minimal effort. These often include:
+    - Missing alt text
+    - Form labels
+    - Color contrast
+    - Document language
+  </Accordion>
+  
+  <Accordion title="Sprint-Based Execution">
+    Assign one phase per sprint:
+    - Sprint 1: Critical fixes (Phase 1)
+    - Sprint 2: Important fixes (Phase 2)
+    - Sprint 3: Final polish (Phase 3)
+  </Accordion>
+  
+  <Accordion title="Verify After Each Phase">
+    Re-run `lighthouse-audit` after completing each phase to:
+    - Confirm score improvement
+    - Identify new issues
+    - Adjust remaining phases
+  </Accordion>
+  
+  <Accordion title="Set Realistic Targets">
+    - **85+**: Achievable for most sites
+    - **90+**: Industry standard, requires attention
+    - **95+**: Requires dedicated effort
+    - **100**: Very difficult, diminishing returns
+  </Accordion>
+</AccordionGroup>
+
+## Technical Details
+
+This prompt internally executes:
+
+```typescript
+analyze-with-lighthouse({
+  url: "<your-url>",
+  options: {
+    wcagLevel: "AA"
+  }
+})
+
+// Then calculates:
+// - Gap between current and target score
+// - Impact ranking of each failing audit
+// - Phased improvement plan
+```
+
+<Note>
+  Score projections are **estimates** based on typical impact. Actual score improvement may vary depending on the specific issues and your implementation.
+</Note>
+
+## Tracking Your Progress
+
+```markdown
+## Accessibility Score Improvement Tracker
+
+**Target**: 90/100
+**Deadline**: 2024-04-30
+
+| Phase | Status | Score | Date Completed |
+|-------|--------|-------|----------------|
+| Baseline | ✅ | 68 | 2024-03-01 |
+| Phase 1 | ✅ | 78 | 2024-03-15 |
+| Phase 2 | 🔄 | 88 | In progress |
+| Phase 3 | ⏳ | 93 | Planned |
+```
+
+## Related Prompts
+
+<CardGroup cols={2}>
+  <Card title="Lighthouse Audit" icon="lighthouse" href="/prompts/lighthouse-audit">
+    Score-focused audit without improvement plan
+  </Card>
+  
+  <Card title="Full Accessibility Audit" icon="clipboard-list" href="/prompts/full-accessibility-audit">
+    Comprehensive audit with all three tools
+  </Card>
+  
+  <Card title="Quick Wins Report" icon="sparkles" href="/prompts/quick-wins-report">
+    Quick fixes across all tools
+  </Card>
+  
+  <Card title="Pre-Deploy Check" icon="circle-check" href="/prompts/pre-deploy-check">
+    GO/NO-GO deployment decision
+  </Card>
+</CardGroup>
+
+## Related Tools
+
+- [analyze-with-lighthouse](/tools/analyze-with-lighthouse) - Direct Lighthouse tool access

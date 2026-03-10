@@ -1,0 +1,427 @@
+---
+title: analyze-with-axe
+description: Full accessibility analysis using axe-core, the industry-standard WCAG compliance testing engine
+---
+
+Analyzes web pages or raw HTML for accessibility issues using [axe-core](https://github.com/dequelabs/axe-core). Returns violations grouped by WCAG criteria with enriched human context, remediation suggestions, and severity classification.
+
+## Best For
+
+<Check>Comprehensive WCAG 2.0/2.1 compliance checking</Check>
+<Check>Detailed violation reports with fix suggestions</Check>
+<Check>Analysis of ARIA usage and semantic HTML</Check>
+<Check>Low false positive rate</Check>
+
+## Parameters
+
+<ParamField path="url" type="string" required>
+  URL of the page to analyze
+  
+  <Note>Either `url` or `html` is required, but not both.</Note>
+</ParamField>
+
+<ParamField path="html" type="string">
+  Raw HTML content to analyze (alternative to URL)
+  
+  Useful for analyzing HTML snippets or templates before deployment.
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configuration options for the analysis
+  
+  <Expandable title="properties">
+    <ParamField path="wcagLevel" type="string" default="AA">
+      WCAG conformance level: `"A"`, `"AA"`, or `"AAA"`
+    </ParamField>
+    
+    <ParamField path="includeIncomplete" type="boolean" default={false}>
+      Include incomplete/needs-review issues that require manual verification
+    </ParamField>
+    
+    <ParamField path="rules" type="array">
+      Specific axe rule IDs to run (runs all by default)
+      
+      ```json
+      ["color-contrast", "image-alt", "label"]
+      ```
+    </ParamField>
+    
+    <ParamField path="excludeRules" type="array">
+      Axe rule IDs to exclude from analysis
+      
+      ```json
+      ["landmark-one-main"]
+      ```
+    </ParamField>
+    
+    <ParamField path="selector" type="string">
+      CSS selector to scope analysis to specific section
+      
+      ```json
+      "#main-content"
+      ```
+    </ParamField>
+    
+    <ParamField path="browser" type="object">
+      Browser behavior options
+      
+      <Expandable title="properties">
+        <ParamField path="waitForSelector" type="string">
+          CSS selector to wait for before analysis (useful for SPAs)
+        </ParamField>
+        
+        <ParamField path="waitForTimeout" type="number">
+          Milliseconds to wait before analysis (max 60,000ms)
+        </ParamField>
+        
+        <ParamField path="viewport" type="object">
+          Viewport dimensions
+          
+          <Expandable title="properties">
+            <ParamField path="width" type="number" default="1280">
+              Viewport width in pixels
+            </ParamField>
+            <ParamField path="height" type="number" default="720">
+              Viewport height in pixels
+            </ParamField>
+          </Expandable>
+        </ParamField>
+        
+        <ParamField path="ignoreHTTPSErrors" type="boolean" default={false}>
+          Ignore HTTPS certificate errors (for local dev servers)
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean" required>
+  Whether the analysis completed successfully
+</ResponseField>
+
+<ResponseField name="target" type="string" required>
+  The analyzed URL or `"[html content]"`
+</ResponseField>
+
+<ResponseField name="issueCount" type="number" required>
+  Total number of issues found
+</ResponseField>
+
+<ResponseField name="issues" type="array" required>
+  List of accessibility issues
+  
+  <Expandable title="Issue Object">
+    <ResponseField name="id" type="string">
+      Unique issue identifier
+    </ResponseField>
+    
+    <ResponseField name="ruleId" type="string">
+      Axe-core rule identifier (e.g., `"image-alt"`, `"color-contrast"`)
+    </ResponseField>
+    
+    <ResponseField name="tool" type="string">
+      Always `"axe-core"`
+    </ResponseField>
+    
+    <ResponseField name="severity" type="string">
+      Issue severity: `"critical"`, `"serious"`, `"moderate"`, or `"minor"`
+    </ResponseField>
+    
+    <ResponseField name="wcag" type="object">
+      WCAG criterion details
+      
+      <Expandable title="properties">
+        <ResponseField name="criterion" type="string">
+          WCAG criterion number (e.g., `"1.1.1"`, `"2.4.7"`)
+        </ResponseField>
+        <ResponseField name="level" type="string">
+          WCAG level: `"A"`, `"AA"`, or `"AAA"`
+        </ResponseField>
+        <ResponseField name="principle" type="string">
+          POUR principle: `"perceivable"`, `"operable"`, `"understandable"`, or `"robust"`
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="location" type="object">
+      Element location information
+      
+      <Expandable title="properties">
+        <ResponseField name="selector" type="string">
+          CSS selector for the element
+        </ResponseField>
+        <ResponseField name="snippet" type="string">
+          HTML snippet of the element
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="message" type="string">
+      Human-readable issue description
+    </ResponseField>
+    
+    <ResponseField name="humanContext" type="string">
+      Enriched context explaining real-world impact with WCAG criterion details
+    </ResponseField>
+    
+    <ResponseField name="suggestedActions" type="array">
+      List of remediation suggestions
+    </ResponseField>
+    
+    <ResponseField name="affectedUsers" type="array">
+      User groups affected (e.g., `"screen-reader"`, `"low-vision"`, `"cognitive"`)
+    </ResponseField>
+    
+    <ResponseField name="priority" type="string">
+      Fix priority: `"critical"`, `"high"`, `"medium"`, or `"low"`
+    </ResponseField>
+    
+    <ResponseField name="remediationEffort" type="string">
+      Estimated effort: `"low"`, `"medium"`, or `"high"`
+    </ResponseField>
+    
+    <ResponseField name="confidence" type="number">
+      Confidence score (0-1)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="summary" type="object" required>
+  Aggregated statistics
+  
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total number of issues
+    </ResponseField>
+    
+    <ResponseField name="bySeverity" type="object">
+      Issue counts by severity level
+      
+      ```json
+      {
+        "critical": 1,
+        "serious": 2,
+        "moderate": 2,
+        "minor": 0
+      }
+      ```
+    </ResponseField>
+    
+    <ResponseField name="byPrinciple" type="object">
+      Issue counts by POUR principle
+      
+      ```json
+      {
+        "perceivable": 3,
+        "operable": 2,
+        "understandable": 0,
+        "robust": 0
+      }
+      ```
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Analysis duration in milliseconds
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```text Natural Language
+Analyze with axe-core: https://example.com
+```
+
+```json JSON Input
+{
+  "url": "https://example.com"
+}
+```
+
+```json With WCAG Level
+{
+  "url": "https://example.com",
+  "options": {
+    "wcagLevel": "AAA"
+  }
+}
+```
+
+```json Wait for SPA Content
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "wcagLevel": "AA",
+    "browser": {
+      "waitForSelector": "#main-content"
+    }
+  }
+}
+```
+
+```json Raw HTML Analysis
+{
+  "html": "<html><body><form><input type=\"text\" placeholder=\"Email\"><button>Submit</button></form></body></html>",
+  "options": {
+    "wcagLevel": "AA"
+  }
+}
+```
+
+```json Specific Section
+{
+  "url": "https://example.com",
+  "options": {
+    "selector": "#checkout-form",
+    "wcagLevel": "AA"
+  }
+}
+```
+
+```json Mobile Viewport
+{
+  "url": "https://example.com",
+  "options": {
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "success": true,
+  "target": "https://example.com",
+  "issueCount": 5,
+  "issues": [
+    {
+      "id": "axe-core:image-alt:a3f8b9",
+      "ruleId": "image-alt",
+      "tool": "axe-core",
+      "severity": "critical",
+      "wcag": {
+        "criterion": "1.1.1",
+        "level": "A",
+        "principle": "perceivable"
+      },
+      "location": {
+        "selector": "img:nth-child(2)",
+        "snippet": "<img src=\"logo.png\">"
+      },
+      "message": "Images must have alternate text",
+      "humanContext": "**Non-text content (WCAG 1.1.1 - Level A)**\n\nAll non-text content must have a text alternative that serves the equivalent purpose. Screen reader users cannot perceive images without alternative text.",
+      "suggestedActions": [
+        "Add descriptive alt attribute to images",
+        "Use aria-label for decorative icons with function",
+        "Mark decorative images with empty alt=\"\""
+      ],
+      "affectedUsers": ["screen-reader", "low-vision"],
+      "priority": "critical",
+      "remediationEffort": "low",
+      "confidence": 1
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "bySeverity": {
+      "critical": 1,
+      "serious": 2,
+      "moderate": 2,
+      "minor": 0
+    },
+    "byPrinciple": {
+      "perceivable": 3,
+      "operable": 2,
+      "understandable": 0,
+      "robust": 0
+    }
+  },
+  "duration": 2340
+}
+```
+
+## Use Cases
+
+### Pre-deployment WCAG Validation
+
+```text
+Analyze https://staging.myapp.com with axe-core at WCAG AA level
+```
+
+Validate WCAG compliance before deploying to production.
+
+### Component Testing
+
+```json
+{
+  "html": "<button>Click</button><button><img src='icon.png'></button>",
+  "options": {
+    "wcagLevel": "AA"
+  }
+}
+```
+
+Test individual components or templates for accessibility issues.
+
+### Form Accessibility
+
+```json
+{
+  "url": "https://example.com/checkout",
+  "options": {
+    "selector": "form#checkout",
+    "wcagLevel": "AA"
+  }
+}
+```
+
+Focus analysis on critical forms to ensure proper labeling and structure.
+
+### Dynamic Content Analysis
+
+```json
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "browser": {
+      "waitForSelector": "[data-loaded='true']",
+      "waitForTimeout": 5000
+    }
+  }
+}
+```
+
+Analyze single-page applications after content loads.
+
+<Tip>
+  Use `includeIncomplete: true` to identify issues that require manual verification, such as certain color contrast scenarios or complex ARIA patterns.
+</Tip>
+
+## Related Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-pa11y" icon="check-circle" href="/tools/analyze-with-pa11y">
+    Alternative engine for WCAG testing with HTML CodeSniffer
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Run axe-core and Pa11y together for maximum coverage
+  </Card>
+  <Card title="analyze-contrast" icon="palette" href="/tools/analyze-contrast">
+    Dedicated color contrast analysis
+  </Card>
+  <Card title="Full Accessibility Audit" icon="clipboard-check" href="/prompts/full-accessibility-audit">
+    Comprehensive audit workflow using multiple tools
+  </Card>
+</CardGroup>

@@ -1,0 +1,432 @@
+---
+title: analyze-with-lighthouse
+description: Accessibility analysis using Google Lighthouse for quantitative scoring and deployment gates
+---
+
+Analyzes web pages for accessibility issues using [Google Lighthouse](https://developer.chrome.com/docs/lighthouse), providing an accessibility score (0-100) and audit results mapped to WCAG criteria with enriched human context.
+
+## Best For
+
+<Check>Getting a quantitative accessibility score (0-100)</Check>
+<Check>Lighthouse-specific audits not covered by axe-core or Pa11y</Check>
+<Check>Tracking accessibility score improvements over time</Check>
+<Check>Deployment gates with minimum score thresholds</Check>
+
+<Warning>
+  Lighthouse requires a live URL — raw HTML content is not supported.
+</Warning>
+
+## Parameters
+
+<ParamField path="url" type="string" required>
+  URL of the page to analyze
+  
+  <Note>Lighthouse does not support raw HTML analysis. You must provide a live URL.</Note>
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configuration options for the analysis
+  
+  <Expandable title="properties">
+    <ParamField path="wcagLevel" type="string" default="AA">
+      WCAG conformance level: `"A"`, `"AA"`, or `"AAA"`
+    </ParamField>
+    
+    <ParamField path="browser" type="object">
+      Browser behavior options
+      
+      <Expandable title="properties">
+        <ParamField path="waitForSelector" type="string">
+          CSS selector to wait for before analysis (useful for SPAs)
+        </ParamField>
+        
+        <ParamField path="waitForTimeout" type="number">
+          Milliseconds to wait before analysis (max 60,000ms)
+        </ParamField>
+        
+        <ParamField path="viewport" type="object">
+          Viewport dimensions
+          
+          <Expandable title="properties">
+            <ParamField path="width" type="number" default="1280">
+              Viewport width in pixels
+            </ParamField>
+            <ParamField path="height" type="number" default="720">
+              Viewport height in pixels
+            </ParamField>
+          </Expandable>
+        </ParamField>
+        
+        <ParamField path="ignoreHTTPSErrors" type="boolean" default={false}>
+          Ignore HTTPS certificate errors (for local dev servers with self-signed certificates)
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean" required>
+  Whether the analysis completed successfully
+</ResponseField>
+
+<ResponseField name="target" type="string" required>
+  The analyzed URL
+</ResponseField>
+
+<ResponseField name="accessibilityScore" type="number" required>
+  Lighthouse accessibility score (0-100)
+  
+  <Tip>Scores: 90-100 = Good, 50-89 = Needs Improvement, 0-49 = Poor</Tip>
+</ResponseField>
+
+<ResponseField name="issueCount" type="number" required>
+  Total number of issues found
+</ResponseField>
+
+<ResponseField name="issues" type="array" required>
+  List of accessibility issues
+  
+  <Expandable title="Issue Object">
+    <ResponseField name="id" type="string">
+      Unique issue identifier
+    </ResponseField>
+    
+    <ResponseField name="ruleId" type="string">
+      Lighthouse audit identifier (e.g., `"color-contrast"`, `"image-alt"`)
+    </ResponseField>
+    
+    <ResponseField name="tool" type="string">
+      Always `"lighthouse"`
+    </ResponseField>
+    
+    <ResponseField name="severity" type="string">
+      Issue severity: `"critical"`, `"serious"`, `"moderate"`, or `"minor"`
+    </ResponseField>
+    
+    <ResponseField name="wcag" type="object">
+      WCAG criterion details
+      
+      <Expandable title="properties">
+        <ResponseField name="criterion" type="string">
+          WCAG criterion number (e.g., `"1.4.3"`, `"2.4.7"`)
+        </ResponseField>
+        <ResponseField name="level" type="string">
+          WCAG level: `"A"`, `"AA"`, or `"AAA"`
+        </ResponseField>
+        <ResponseField name="principle" type="string">
+          POUR principle: `"perceivable"`, `"operable"`, `"understandable"`, or `"robust"`
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="location" type="object">
+      Element location information
+      
+      <Expandable title="properties">
+        <ResponseField name="selector" type="string">
+          CSS selector for the element
+        </ResponseField>
+        <ResponseField name="snippet" type="string">
+          HTML snippet of the element
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="message" type="string">
+      Human-readable issue description from Lighthouse
+    </ResponseField>
+    
+    <ResponseField name="humanContext" type="string">
+      Enriched context explaining real-world impact with WCAG criterion details
+    </ResponseField>
+    
+    <ResponseField name="suggestedActions" type="array">
+      List of remediation suggestions
+    </ResponseField>
+    
+    <ResponseField name="affectedUsers" type="array">
+      User groups affected (e.g., `"screen-reader"`, `"low-vision"`, `"motor"`)
+    </ResponseField>
+    
+    <ResponseField name="priority" type="string">
+      Fix priority: `"critical"`, `"high"`, `"medium"`, or `"low"`
+    </ResponseField>
+    
+    <ResponseField name="remediationEffort" type="string">
+      Estimated effort: `"low"`, `"medium"`, or `"high"`
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="summary" type="object" required>
+  Aggregated statistics
+  
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total number of issues
+    </ResponseField>
+    
+    <ResponseField name="bySeverity" type="object">
+      Issue counts by severity level
+      
+      ```json
+      {
+        "critical": 1,
+        "serious": 3,
+        "moderate": 2,
+        "minor": 1
+      }
+      ```
+    </ResponseField>
+    
+    <ResponseField name="byPrinciple" type="object">
+      Issue counts by POUR principle
+      
+      ```json
+      {
+        "perceivable": 4,
+        "operable": 2,
+        "understandable": 1,
+        "robust": 0
+      }
+      ```
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duration" type="number">
+  Analysis duration in milliseconds
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```text Natural Language
+Analyze with Lighthouse: https://example.com
+```
+
+```json JSON Input
+{
+  "url": "https://example.com"
+}
+```
+
+```json With WCAG Level
+{
+  "url": "https://example.com",
+  "options": {
+    "wcagLevel": "AAA"
+  }
+}
+```
+
+```json Wait for SPA Content
+{
+  "url": "https://spa-app.com",
+  "options": {
+    "browser": {
+      "waitForSelector": "#app-loaded"
+    }
+  }
+}
+```
+
+```json Local Development Server
+{
+  "url": "https://localhost:3000",
+  "options": {
+    "wcagLevel": "AA",
+    "browser": {
+      "ignoreHTTPSErrors": true,
+      "waitForTimeout": 2000
+    }
+  }
+}
+```
+
+```json Mobile Viewport
+{
+  "url": "https://example.com",
+  "options": {
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "success": true,
+  "target": "https://example.com",
+  "accessibilityScore": 82,
+  "issueCount": 7,
+  "issues": [
+    {
+      "id": "lighthouse:color-contrast:a1b2c3",
+      "ruleId": "color-contrast",
+      "tool": "lighthouse",
+      "severity": "serious",
+      "wcag": {
+        "criterion": "1.4.3",
+        "level": "AA",
+        "principle": "perceivable"
+      },
+      "location": {
+        "selector": ".footer-link",
+        "snippet": "<a class=\"footer-link\" href=\"/about\">About</a>"
+      },
+      "message": "Background and foreground colors do not have a sufficient contrast ratio",
+      "humanContext": "**Contrast (Minimum) (WCAG 1.4.3 - Level AA)**\n\nThe visual presentation of text must have a contrast ratio of at least 4.5:1...",
+      "suggestedActions": [
+        "Ensure text has sufficient contrast against background",
+        "Use the analyze-contrast tool for detailed contrast analysis"
+      ],
+      "affectedUsers": ["low-vision", "color-blind"],
+      "priority": "high",
+      "remediationEffort": "low"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "bySeverity": {
+      "critical": 1,
+      "serious": 3,
+      "moderate": 2,
+      "minor": 1
+    },
+    "byPrinciple": {
+      "perceivable": 4,
+      "operable": 2,
+      "understandable": 1,
+      "robust": 0
+    }
+  },
+  "duration": 8500
+}
+```
+
+## Accessibility Score
+
+Lighthouse provides a unique accessibility score from 0 to 100:
+
+| Range | Rating | Description |
+|-------|--------|-------------|
+| 90-100 | <span style="color: green;">**Good**</span> | Meets most accessibility requirements |
+| 50-89 | <span style="color: orange;">**Needs Improvement**</span> | Several issues need attention |
+| 0-49 | <span style="color: red;">**Poor**</span> | Significant accessibility barriers |
+
+The score is weighted — some audits impact it more than others. Fixing high-weight audits first yields the biggest score improvements.
+
+<Tip>
+  Use Lighthouse scores as deployment gates: require a minimum score (e.g., 85) before deploying to production.
+</Tip>
+
+## Use Cases
+
+### CI/CD Deployment Gate
+
+```json
+{
+  "url": "https://staging.myapp.com",
+  "options": {
+    "wcagLevel": "AA"
+  }
+}
+```
+
+Integrate into CI/CD pipelines to block deployments if the score falls below a threshold (e.g., 85).
+
+### Score Tracking Over Time
+
+```text
+Run Lighthouse on https://myapp.com weekly and track the accessibility score
+```
+
+Monitor accessibility improvements (or regressions) over time.
+
+### Mobile Accessibility
+
+```json
+{
+  "url": "https://example.com",
+  "options": {
+    "browser": {
+      "viewport": {
+        "width": 375,
+        "height": 667
+      }
+    }
+  }
+}
+```
+
+Analyze mobile-specific accessibility issues like tap target sizes.
+
+### Local Development Analysis
+
+```json
+{
+  "url": "https://localhost:3000",
+  "options": {
+    "browser": {
+      "ignoreHTTPSErrors": true
+    }
+  }
+}
+```
+
+Test local development servers with self-signed SSL certificates.
+
+## Lighthouse-Specific Audits
+
+Lighthouse includes unique audits not covered by axe-core or Pa11y:
+
+- **font-size** - Text is large enough to read
+- **tap-targets** - Touch targets are appropriately sized (mobile)
+- **meta-viewport** - `[user-scalable="no"]` is not used
+- **logical-tab-order** - Tab order follows DOM order
+- **managed-focus** - User focus is managed after page loads
+
+These audits are particularly useful for mobile accessibility and progressive web apps.
+
+## Differences from axe-core and Pa11y
+
+| Aspect | Lighthouse | axe-core | Pa11y |
+|--------|-----------|----------|-------|
+| **Score** | 0-100 accessibility score | No score | No score |
+| **HTML input** | URL only | URL or HTML | URL or HTML |
+| **Unique audits** | `font-size`, `tap-targets`, `meta-viewport` | ARIA-specific rules | HTML CodeSniffer rules |
+| **Best for** | Score tracking, deployment gates | Comprehensive WCAG testing | Standards-based validation |
+| **Speed** | ~8s | ~2-3s | ~2s |
+
+<Note>
+  For maximum coverage, use all three tools together with the `analyze-mixed` tool or the full-accessibility-audit prompt.
+</Note>
+
+## Related Tools
+
+<CardGroup cols={2}>
+  <Card title="analyze-with-axe" icon="magnifying-glass" href="/tools/analyze-with-axe">
+    Comprehensive WCAG testing with axe-core
+  </Card>
+  <Card title="analyze-with-pa11y" icon="check-circle" href="/tools/analyze-with-pa11y">
+    Standards-based accessibility testing
+  </Card>
+  <Card title="analyze-mixed" icon="layer-group" href="/tools/analyze-mixed">
+    Run multiple tools together
+  </Card>
+  <Card title="Lighthouse Audit Prompt" icon="terminal" href="/prompts/lighthouse-audit">
+    Score-focused audit workflow
+  </Card>
+</CardGroup>

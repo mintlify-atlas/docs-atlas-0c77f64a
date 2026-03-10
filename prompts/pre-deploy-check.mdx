@@ -1,0 +1,291 @@
+---
+title: Pre-Deploy Check
+description: Verify accessibility compliance before deployment
+---
+
+Verify accessibility compliance before deployment using **axe-core**, **Pa11y**, and **Lighthouse** with clear GO/NO-GO decision.
+
+## Description
+
+This prompt performs a deployment-focused accessibility check using all three analysis tools, providing a clear GO/NO-GO decision based on both critical issues and the Lighthouse accessibility score. It includes a minimum score threshold gate, identifies blocking vs non-blocking issues, and provides a risk assessment for deployment.
+
+**Best for:** Deployment gates, release checklists, and compliance verification.
+
+## Arguments
+
+| Argument | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+| `url` | string | ✅ | - | URL of the staging/pre-production page |
+| `minScore` | number | | `90` | Minimum Lighthouse accessibility score to pass (0-100) |
+
+## Example Usage
+
+### Basic Usage
+
+```plaintext
+Use the pre-deploy-check prompt for https://staging.my-app.com
+```
+
+### With Custom Score Threshold
+
+```plaintext
+Use the pre-deploy-check prompt with:
+- url: https://staging.my-app.com
+- minScore: 95
+```
+
+### Natural Language
+
+```plaintext
+Check if https://staging.my-site.com is ready to deploy from an accessibility standpoint
+```
+
+## Output Includes
+
+The prompt generates a deployment-focused report with:
+
+### 1. GO/NO-GO Decision
+
+Clear deployment recommendation based on **both** Lighthouse score and issues:
+
+| Decision | Meaning |
+|----------|---------||
+| ✅ **GO** | Lighthouse score >= threshold AND no critical/serious issues |
+| ⚠️ **GO WITH CAUTION** | Score >= threshold with minor issues, OR score slightly below threshold with no critical issues |
+| ❌ **NO-GO** | Score well below threshold OR critical/serious issues found |
+
+### 2. Lighthouse Score Gate
+
+- Current score vs threshold
+- PASS/FAIL result
+- Key failing audits
+
+### 3. Blocking Issues
+
+Critical problems from all three tools that **must be fixed** before deployment
+
+### 4. Non-Blocking Issues
+
+Issues to track in backlog but don't block deployment
+
+### 5. Compliance Summary
+
+- Lighthouse score
+- WCAG 2.1 Level AA conformance status
+- Issues grouped by WCAG principle
+
+### 6. Risk Assessment
+
+Deployment risk level with recommendations
+
+### 7. Recommended Actions
+
+- For NO-GO: Score-improvement suggestions
+- For GO: Post-deployment fixes to track
+
+## Example Output Structure
+
+```markdown
+## Pre-Deploy Accessibility Check
+
+### 🚦 Deployment Decision: ⚠️ GO WITH CAUTION
+
+---
+
+### Lighthouse Score Gate
+- **Score**: 91/100 — Good
+- **Threshold**: 90
+- **Result**: ✅ PASS
+
+### Summary
+- **Critical Issues**: 0
+- **Serious Issues**: 2
+- **Moderate Issues**: 4
+
+### Blocking Issues
+None - no critical accessibility violations detected and score meets threshold.
+
+### Non-Blocking Issues (Track in Backlog)
+
+#### Serious (2)
+
+1. **Insufficient contrast on footer links**
+   - Impact: Low-vision users may struggle to read
+   - Risk: Low - affects non-critical content
+   - Detected by: axe-core, Lighthouse
+   - Track as: JIRA-1234
+
+2. **Missing skip-to-content link**
+   - Impact: Keyboard users must tab through navigation
+   - Risk: Medium - affects keyboard navigation
+   - Detected by: Pa11y
+   - Track as: JIRA-1235
+
+### Compliance Summary
+- **Lighthouse Accessibility Score**: 91/100
+- **Perceivable**: ⚠️ 2 issues
+- **Operable**: ✅ Pass
+- **Understandable**: ✅ Pass
+- **Robust**: ✅ Pass
+
+### Risk Assessment
+**Low Risk** - Score exceeds threshold and issues are non-critical.
+Recommend deploying with issues tracked in backlog for next sprint.
+
+### Recommended Actions
+1. ✅ Review and accept non-blocking issues
+2. ✅ Create tickets for backlog items
+3. Target score of 95 for next deployment cycle
+```
+
+## Decision Logic
+
+<AccordionGroup>
+  <Accordion title="✅ GO Decision">
+    **Criteria:**
+    - Lighthouse score >= minimum threshold
+    - No critical issues from any tool
+    - No serious issues, OR only minor serious issues in non-critical areas
+    
+    **Action:** Deploy and track minor issues in backlog
+  </Accordion>
+  
+  <Accordion title="⚠️ GO WITH CAUTION Decision">
+    **Criteria:**
+    - Score meets threshold but has some serious issues
+    - OR score slightly below threshold (1-3 points) with no critical issues
+    
+    **Action:** Deploy but prioritize fixes in next sprint
+  </Accordion>
+  
+  <Accordion title="❌ NO-GO Decision">
+    **Criteria:**
+    - Score well below threshold (>3 points)
+    - OR any critical issues detected
+    - OR multiple serious issues affecting core functionality
+    
+    **Action:** Fix blocking issues before deploying
+  </Accordion>
+</AccordionGroup>
+
+## When to Use
+
+| Scenario | Recommended |
+|----------|-------------|
+| Before production deployment | ✅ Yes |
+| Release gate check | ✅ Yes |
+| Staging environment review | ✅ Yes |
+| During development | Use `quick-accessibility-check` instead |
+| Comprehensive audit | Use `full-accessibility-audit` instead |
+
+<Warning>
+  This prompt makes a **deployment recommendation** based on automated testing only. Manual accessibility testing should still be part of your release process.
+</Warning>
+
+## Workflow Integration
+
+### CI/CD Pipeline Example
+
+```yaml
+# GitHub Actions example
+name: Pre-Deploy Accessibility Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Staging
+        run: npm run deploy:staging
+      
+      - name: Accessibility Check
+        run: |
+          # Use pre-deploy-check prompt via MCP
+          # Parse decision from output
+          # Fail pipeline if NO-GO
+      
+      - name: Block Deployment on NO-GO
+        if: failure()
+        run: |
+          echo "Accessibility check failed - deployment blocked"
+          exit 1
+```
+
+### Release Checklist
+
+```markdown
+## Release Checklist
+
+- [ ] Code review approved
+- [ ] Tests passing
+- [ ] **Pre-deploy accessibility check: GO** ✅
+- [ ] Security scan passed
+- [ ] Deploy to production
+```
+
+## Technical Details
+
+This prompt internally executes:
+
+```typescript
+// Step 1: Run axe-core + Pa11y
+analyze-mixed({
+  url: "<your-url>",
+  tools: ["axe-core", "pa11y"],
+  options: {
+    wcagLevel: "AA",
+    deduplicateResults: true
+  }
+})
+
+// Step 2: Run Lighthouse with score threshold
+analyze-with-lighthouse({
+  url: "<your-url>",
+  options: {
+    wcagLevel: "AA"
+  }
+})
+
+// Step 3: Compare score to threshold and evaluate issues
+```
+
+<Tip>
+  Set your `minScore` threshold based on your organization's accessibility standards. Common values: **85** (minimum), **90** (recommended), **95** (excellent).
+</Tip>
+
+## Customizing Thresholds
+
+| Threshold | Meaning | Recommended For |
+|-----------|---------|----------------|
+| **85** | Minimum acceptable | Internal tools, early-stage products |
+| **90** | Industry standard | Public-facing websites, SaaS products |
+| **95** | High compliance | Government, healthcare, finance, education |
+| **98** | Excellence | Accessibility-focused products |
+
+## Related Prompts
+
+<CardGroup cols={2}>
+  <Card title="Quick Accessibility Check" icon="bolt" href="/prompts/quick-accessibility-check">
+    Faster check for development
+  </Card>
+  
+  <Card title="Full Accessibility Audit" icon="clipboard-list" href="/prompts/full-accessibility-audit">
+    Comprehensive audit with remediation
+  </Card>
+  
+  <Card title="Lighthouse Score Improvement" icon="chart-line" href="/prompts/lighthouse-score-improvement">
+    Plan to reach a target score
+  </Card>
+  
+  <Card title="Quick Wins Report" icon="sparkles" href="/prompts/quick-wins-report">
+    Identify easy fixes
+  </Card>
+</CardGroup>
+
+## Related Tools
+
+- [analyze-mixed](/tools/analyze-mixed) - Direct access to axe-core + Pa11y
+- [analyze-with-lighthouse](/tools/analyze-with-lighthouse) - Direct Lighthouse access
