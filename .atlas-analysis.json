@@ -1,0 +1,151 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "AccessibilityHub",
+  "projectDescription": "MCP Server for orchestrating web accessibility tools (axe-core, Pa11y, Lighthouse) with enriched WCAG compliance reporting.",
+  "theme": "palm",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/mcp-server",
+              "concepts/accessibility-testing",
+              "concepts/enriched-context"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/workflows",
+              "guides/effective-prompts",
+              "guides/interpreting-results",
+              "guides/mcp-client-setup"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/overview",
+              "contributing/project-structure",
+              "contributing/creating-tools"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Tools",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "tools/overview"
+            ]
+          },
+          {
+            "group": "Analysis Tools",
+            "pages": [
+              "tools/analyze-with-axe",
+              "tools/analyze-with-pa11y",
+              "tools/analyze-with-lighthouse",
+              "tools/analyze-contrast",
+              "tools/analyze-mixed"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Prompts",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "prompts/overview"
+            ]
+          },
+          {
+            "group": "Audit Prompts",
+            "pages": [
+              "prompts/full-accessibility-audit",
+              "prompts/quick-accessibility-check",
+              "prompts/lighthouse-audit",
+              "prompts/pre-deploy-check"
+            ]
+          },
+          {
+            "group": "Workflow Prompts",
+            "pages": [
+              "prompts/quick-wins-report",
+              "prompts/lighthouse-score-improvement",
+              "prompts/contrast-check"
+            ]
+          },
+          {
+            "group": "Educational Prompts",
+            "pages": [
+              "prompts/explain-wcag-criterion"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Resources",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "resources/overview"
+            ]
+          },
+          {
+            "group": "Reference Data",
+            "pages": [
+              "resources/wcag-criteria",
+              "resources/contrast-thresholds",
+              "resources/lighthouse-audits"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-tool accessibility analysis (axe-core, Pa11y, Lighthouse)",
+    "Enriched WCAG compliance reporting with human context",
+    "Color contrast analysis (WCAG 2.1 and APCA)",
+    "Pre-built prompt templates for common workflows",
+    "MCP server integration with Claude, Cursor, and Windsurf",
+    "Comprehensive WCAG 2.1 criteria reference data"
+  ],
+  "publicApiSurface": [
+    "analyze-with-axe",
+    "analyze-with-pa11y",
+    "analyze-with-lighthouse",
+    "analyze-contrast",
+    "analyze-mixed",
+    "full-accessibility-audit",
+    "quick-accessibility-check",
+    "lighthouse-audit",
+    "pre-deploy-check",
+    "quick-wins-report",
+    "lighthouse-score-improvement",
+    "contrast-check",
+    "explain-wcag-criterion",
+    "wcag://criteria",
+    "contrast://thresholds/*",
+    "lighthouse://audits"
+  ]
+}
